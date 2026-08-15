@@ -28,6 +28,7 @@
   .navlinks{display:flex; gap:26px;}
   .navlinks a{display:flex; align-items:center; gap:7px; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); transition:color .15s;}
   .navlinks a:hover{color:var(--text);}
+  .nav-featured{color:var(--amber) !important; font-weight:700;}
   .dot-sm{width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 5px var(--green);}
 
   header.hero{padding:64px 0 50px;}
@@ -62,6 +63,8 @@
   .scope-canvas{width:100%; height:100%; display:block;}
   .panel-link{display:block; margin-top:16px; font-size:12px; color:var(--cyan); text-align:center; padding:9px; border:1px solid var(--border); border-radius:6px; transition:.15s;}
   .panel-link:hover{border-color:var(--cyan); background:rgba(0,217,255,.06);}
+  .panel-link-gold{color:var(--amber); border-color:rgba(255,176,32,.4); margin-top:8px;}
+  .panel-link-gold:hover{border-color:var(--amber); background:rgba(255,176,32,.08);}
 
   /* waveform lab */
   .wf-controls{display:flex; gap:32px; margin-bottom:20px; flex-wrap:wrap;}
@@ -201,15 +204,24 @@
   .ff-msg{font-size:13px; color:var(--text-dim); margin-bottom:16px; min-height:18px;}
   .rerun-btn.active{color:var(--cyan); border-color:var(--cyan);}
 
-  /* breaker sequence game */
-  .seq-pad-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:280px; margin:0 auto 18px;}
-  .seq-pad{aspect-ratio:1; border-radius:14px; border:1px solid var(--border); cursor:pointer; opacity:.5; transition:opacity .1s, transform .1s;}
-  .seq-pad:active{transform:scale(.96);}
-  .seq-pad.lit{opacity:1; box-shadow:0 0 24px currentColor;}
-  .seq-cyan{background:var(--cyan); color:var(--cyan);}
-  .seq-amber{background:var(--amber); color:var(--amber);}
-  .seq-green{background:var(--green); color:var(--green);}
-  .seq-purple{background:var(--purple); color:var(--purple);}
+  /* electrical know-how quiz — featured */
+  .featured-badge{display:inline-block; font-size:11px; letter-spacing:1px; color:#1a1200; background:linear-gradient(135deg,#ffd76b,var(--amber)); padding:4px 10px; border-radius:12px; margin-left:10px; vertical-align:middle; font-family:'Space Mono',monospace; font-weight:700;}
+  .quiz-panel{border-color:var(--amber); box-shadow:0 0 0 1px rgba(255,176,32,.14), 0 0 34px rgba(255,176,32,.10);}
+  .ff-of{font-size:12px; color:var(--text-dim); margin-left:2px;}
+  .qz-question{font-size:16px; font-weight:600; margin-bottom:18px; line-height:1.55; font-family:'Oswald',sans-serif; color:var(--text);}
+  .qz-options{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px;}
+  .qz-opt{padding:14px 16px; text-align:left; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); color:var(--text); font-family:'Space Mono',monospace; font-size:13px; cursor:pointer; transition:.15s;}
+  .qz-opt:hover{border-color:var(--cyan);}
+  .qz-opt.correct{border-color:var(--green); background:rgba(61,220,132,.15); color:var(--green);}
+  .qz-opt.wrong{border-color:#E24B4A; background:rgba(226,75,74,.15); color:#ff8f8f;}
+  .qz-opt:disabled{cursor:default;}
+  .hof-panel{margin-top:20px; background:var(--panel); border:1px solid var(--amber); border-radius:12px; padding:22px 26px; box-shadow:0 0 24px rgba(255,176,32,.08);}
+  .hof-title{font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:var(--amber); margin-bottom:14px;}
+  .hof-list{display:flex; flex-wrap:wrap; gap:10px;}
+  .hof-chip{padding:8px 14px; background:var(--panel-2); border:1px solid var(--border); border-radius:20px; font-size:13px; color:var(--text); display:inline-flex; align-items:center; gap:6px;}
+  .hof-chip i{color:var(--amber); font-style:normal;}
+  .hof-empty{font-size:13px; color:var(--text-dim);}
+  @media(max-width:600px){ .qz-options{grid-template-columns:1fr;} }
 
   /* terminal console */
   .term-window{background:#0D1117; border:1px solid var(--border); border-radius:10px; overflow:hidden; font-family:'Space Mono',monospace;}
@@ -272,7 +284,7 @@
       <a href="#systems"><span class="dot-sm"></span>Systems</a>
       <a href="#waveform"><span class="dot-sm"></span>Waveform lab</a>
       <a href="#projects"><span class="dot-sm"></span>Projects</a>
-      <a href="#faultfinder"><span class="dot-sm"></span>Fault finder</a>
+      <a href="#quiz" class="nav-featured">★ Quiz</a>
       <a href="#console"><span class="dot-sm"></span>Console</a>
       <a href="#contact"><span class="dot-sm"></span>Contact</a>
     </div>
@@ -292,8 +304,8 @@
         <div class="stat"><b id="uptime">00:00:00</b><span>Session uptime</span></div>
       </div>
       <div class="cta-row">
-        <button class="btn btn-primary" onclick="document.getElementById('map').scrollIntoView({behavior:'smooth'})">Explore career map</button>
-        <button class="btn btn-ghost" onclick="document.getElementById('inspection').scrollIntoView({behavior:'smooth'})">Try the CRS game</button>
+        <button class="btn btn-primary" onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})">★ Take the quiz</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('map').scrollIntoView({behavior:'smooth'})">Explore career map</button>
       </div>
     </div>
 
@@ -304,6 +316,7 @@
       <div class="row"><span class="label"><span class="dot-sm"></span>Active corridor</span><span class="val">Line 6 · Line 3</span></div>
       <div class="row"><span class="label"><span class="dot-sm"></span>Stations covered</span><span class="val">31+</span></div>
       <a href="#waveform" class="panel-link">▸ Open live waveform lab</a>
+      <a href="#quiz" class="panel-link panel-link-gold">★ Take the electrical quiz</a>
     </div>
   </div>
 </header>
@@ -516,27 +529,30 @@
   </div>
 </section>
 
-<section id="sequence">
+<section id="quiz">
   <div class="wrap">
-    <div class="section-eyebrow">// memory game <span class="hint">▸ watch the panel, then repeat it</span></div>
-    <div class="section-title">Breaker sequence</div>
-    <p class="section-sub">The panel flashes a sequence of relays — repeat it back in order. Every round adds one more step and speeds things up. How far can you push it?</p>
+    <div class="section-eyebrow">// featured game <span class="hint">▸ 25 questions, easy to hard</span></div>
+    <div class="section-title">Electrical know-how quiz <span class="featured-badge">★ Featured</span></div>
+    <p class="section-sub">25 multiple-choice questions, ramping from basics up to the standards used on live metro projects. Answer all 25 correctly and your name goes on the wall below.</p>
 
-    <div class="game-panel">
+    <div class="game-panel quiz-panel">
       <div class="ff-head">
-        <div class="ff-stat"><span>Round</span><b id="seqRound">0</b></div>
-        <div class="ff-stat"><span>Best</span><b id="seqBest">0</b></div>
-        <div class="ff-timer-wrap" style="visibility:hidden;"></div>
-        <button class="rerun-btn active" id="seqSfx">♪ SFX: ON</button>
+        <div class="ff-stat"><span>Question</span><b id="qzNum">1</b><span class="ff-of">/ 25</span></div>
+        <div class="ff-stat"><span>Score</span><b id="qzScore">0</b></div>
+        <div class="ff-timer-wrap"><div class="ff-timer-bar" id="qzProgressBar" style="width:0%;"></div></div>
+        <button class="rerun-btn active" id="qzSfx">♪ SFX: ON</button>
       </div>
-      <div class="seq-pad-grid" id="seqPads">
-        <button class="seq-pad seq-cyan" data-i="0" aria-label="Relay 1"></button>
-        <button class="seq-pad seq-amber" data-i="1" aria-label="Relay 2"></button>
-        <button class="seq-pad seq-green" data-i="2" aria-label="Relay 3"></button>
-        <button class="seq-pad seq-purple" data-i="3" aria-label="Relay 4"></button>
-      </div>
-      <div class="ff-msg" id="seqMsg">Press start, then watch closely.</div>
-      <button class="btn btn-primary" id="seqStart">Start sequence</button>
+
+      <div class="qz-question" id="qzQuestion">Press start to begin the quiz.</div>
+      <div class="qz-options" id="qzOptions"></div>
+
+      <div class="ff-msg" id="qzMsg"></div>
+      <button class="btn btn-primary" id="qzStart">Start quiz</button>
+    </div>
+
+    <div class="hof-panel">
+      <div class="hof-title">★ Perfect score — hall of fame</div>
+      <div class="hof-list" id="hofList"></div>
     </div>
   </div>
 </section>
@@ -1111,21 +1127,65 @@
     startBtn.addEventListener('click', startGame);
   })();
 
-  // breaker sequence — Simon-style memory game
+  // electrical know-how quiz — 25 MCQ, easy to hard, hall of fame on a perfect score
   (function(){
-    var pads = document.querySelectorAll('.seq-pad');
-    if (!pads.length) return;
-    var roundEl = document.getElementById('seqRound');
-    var bestEl = document.getElementById('seqBest');
-    var msgEl = document.getElementById('seqMsg');
-    var startBtn = document.getElementById('seqStart');
-    var sfxBtn = document.getElementById('seqSfx');
-    var freqs = [261.63, 329.63, 392.00, 523.25];
-    var sequence = [], playerStep = 0, round = 0, best = 0;
-    var playing = false, accepting = false, soundOn = true, audioCtx = null;
+    var qEl = document.getElementById('qzQuestion');
+    if (!qEl) return;
+    var optionsEl = document.getElementById('qzOptions');
+    var numEl = document.getElementById('qzNum');
+    var scoreEl = document.getElementById('qzScore');
+    var progressBar = document.getElementById('qzProgressBar');
+    var msgEl = document.getElementById('qzMsg');
+    var startBtn = document.getElementById('qzStart');
+    var sfxBtn = document.getElementById('qzSfx');
+    var hofList = document.getElementById('hofList');
 
-    try { best = parseInt(localStorage.getItem('seq_best'), 10) || 0; } catch(e){ best = 0; }
-    bestEl.textContent = best;
+    var questions = [
+      { q: 'What does "AC" stand for in electrical engineering?', options: ['Alternating Current', 'Automatic Circuit', 'Ampere Charge', 'Active Conductor'], correct: 0 },
+      { q: 'What is the SI unit of electrical resistance?', options: ['Volt', 'Ohm', 'Watt', 'Ampere'], correct: 1 },
+      { q: 'What does "DC" stand for?', options: ['Direct Current', 'Double Circuit', 'Dynamic Charge', 'Diode Current'], correct: 0 },
+      { q: 'Which instrument is used to measure current?', options: ['Voltmeter', 'Ammeter', 'Ohmmeter', 'Wattmeter'], correct: 1 },
+      { q: 'What is the standard AC supply frequency in India?', options: ['60 Hz', '50 Hz', '100 Hz', '25 Hz'], correct: 1 },
+      { q: 'What does "kWh" measure?', options: ['Power', 'Energy', 'Voltage', 'Resistance'], correct: 1 },
+      { q: 'Which of these is a good conductor of electricity?', options: ['Rubber', 'Copper', 'Glass', 'Wood'], correct: 1 },
+      { q: 'What is the SI unit of electrical power?', options: ['Joule', 'Watt', 'Newton', 'Coulomb'], correct: 1 },
+      { q: "Ohm's Law states that V equals:", options: ['I / R', 'I × R', 'R / I', 'I + R'], correct: 1 },
+      { q: 'What does UPS stand for in power backup systems?', options: ['Uninterruptible Power Supply', 'Universal Power System', 'Unified Panel Switch', 'Utility Power Source'], correct: 0 },
+      { q: 'In a 3-phase system, the phase difference between each phase is:', options: ['90°', '180°', '120°', '60°'], correct: 2 },
+      { q: 'What does IEC stand for?', options: ['International Electrotechnical Commission', 'Indian Electrical Council', 'Institute of Electrical Codes', 'International Energy Corporation'], correct: 0 },
+      { q: 'Which component stores electrical energy in an electric field?', options: ['Inductor', 'Resistor', 'Capacitor', 'Transformer'], correct: 2 },
+      { q: 'What is a common LV distribution voltage used in India?', options: ['11 kV', '33 kV', '415 V', '132 kV'], correct: 2 },
+      { q: 'What is the primary purpose of an MCB?', options: ['Increase voltage', 'Protect circuits from overload / short circuit', 'Store energy', 'Convert AC to DC'], correct: 1 },
+      { q: 'What does "RMS" stand for in AC measurements?', options: ['Root Mean Square', 'Rated Maximum Supply', 'Resistive Mean System', 'Relative Magnetic Strength'], correct: 0 },
+      { q: 'What does CRS stand for in Indian metro rail commissioning?', options: ['Central Railway System', 'Commissioner of Railway Safety', 'Circuit Rating Standard', 'Central Relay Station'], correct: 1 },
+      { q: 'Which standard governs low-voltage switchgear assemblies?', options: ['IEC 60947', 'IEC 61439', 'IEC 60364', 'IS 732'], correct: 1 },
+      { q: 'What does THD stand for in power quality analysis?', options: ['Total Harmonic Distortion', 'Total High Density', 'Transformer Harmonic Drop', 'Thermal Heat Dissipation'], correct: 0 },
+      { q: 'For an inductive load, current relative to voltage:', options: ['Leads', 'Lags', 'Matches exactly', 'Has no relation'], correct: 1 },
+      { q: 'What does IEEE 80 primarily address?', options: ['Fire suppression systems', 'Safety in AC substation grounding', 'HVAC design', 'Battery charging standards'], correct: 1 },
+      { q: 'Which of these is NOT a real NFPA fire/life-safety standard?', options: ['NFPA 72', 'NFPA 130', 'NFPA 2001', 'NFPA 999'], correct: 3 },
+      { q: 'What does CBTC stand for in metro signalling?', options: ['Central Block Train Control', 'Communications-Based Train Control', 'Computerized Bus Ticketing Console', 'Cable Based Transit Circuit'], correct: 1 },
+      { q: 'What is the primary function of a substation earthing grid?', options: ['Increase voltage output', 'Provide a safe fault-current path and limit touch/step voltage', 'Store backup energy', 'Regulate frequency'], correct: 1 },
+      { q: 'In a pure capacitive circuit, current relative to voltage:', options: ['Lags by 90°', 'Leads by 90°', 'Is in phase', 'Leads by 180°'], correct: 1 }
+    ];
+
+    var idx = 0, score = 0, playing = false, answered = false, soundOn = true, audioCtx = null;
+
+    function tone(freq, duration, type, vol){
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || 'square';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol || 0.07, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e){}
+    }
 
     if (sfxBtn){
       sfxBtn.addEventListener('click', function(){
@@ -1135,97 +1195,99 @@
       });
     }
 
-    function tone(freq, duration, type, vol){
-      if (!soundOn) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        var osc = audioCtx.createOscillator();
-        var gain = audioCtx.createGain();
-        osc.type = type || 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(vol || 0.09, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch(e){}
-    }
-
-    function litPad(i, duration){
-      var pad = pads[i];
-      pad.classList.add('lit');
-      tone(freqs[i], duration / 1000);
-      setTimeout(function(){ pad.classList.remove('lit'); }, Math.max(duration - 80, 80));
-    }
-
-    function playSequence(){
-      accepting = false;
-      playerStep = 0;
-      msgEl.textContent = 'Watch closely…';
-      var stepDuration = Math.max(320, 620 - round * 15);
-      var i = 0;
-      var interval = setInterval(function(){
-        litPad(sequence[i], stepDuration);
-        i++;
-        if (i >= sequence.length){
-          clearInterval(interval);
-          setTimeout(function(){
-            accepting = true;
-            msgEl.textContent = 'Your turn.';
-          }, stepDuration + 140);
-        }
-      }, stepDuration + 140);
-    }
-
-    function nextRound(){
-      round++;
-      roundEl.textContent = round;
-      sequence.push(Math.floor(Math.random() * pads.length));
-      setTimeout(playSequence, 500);
-    }
-
-    function endGame(){
-      playing = false;
-      accepting = false;
-      tone(110, 0.5, 'sawtooth', 0.08);
-      var reached = round - 1;
-      if (reached > best){
-        best = reached;
-        try { localStorage.setItem('seq_best', best); } catch(e){}
-        bestEl.textContent = best;
+    function loadHof(){
+      var names = [];
+      try { names = JSON.parse(localStorage.getItem('quiz_hof') || '[]'); } catch(e){ names = []; }
+      if (!hofList) return;
+      if (!names.length){
+        hofList.innerHTML = '<span class="hof-empty">No perfect scores yet — be the first to answer all 25 correctly.</span>';
+        return;
       }
-      msgEl.textContent = 'Wrong breaker — sequence lost at round ' + round + '.';
-      startBtn.textContent = 'Try again';
+      hofList.innerHTML = names.map(function(n){
+        var safe = String(n).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return '<span class="hof-chip"><i>★</i>' + safe + '</span>';
+      }).join('');
+    }
+    loadHof();
+
+    function renderQuestion(){
+      answered = false;
+      var item = questions[idx];
+      numEl.textContent = idx + 1;
+      progressBar.style.width = ((idx / questions.length) * 100) + '%';
+      progressBar.style.background = 'var(--cyan)';
+      qEl.textContent = item.q;
+      optionsEl.innerHTML = '';
+      item.options.forEach(function(opt, i){
+        var btn = document.createElement('button');
+        btn.className = 'qz-opt';
+        btn.textContent = opt;
+        btn.addEventListener('click', function(){ handleAnswer(i, btn); });
+        optionsEl.appendChild(btn);
+      });
+      msgEl.textContent = '';
+    }
+
+    function handleAnswer(i, btn){
+      if (!playing || answered) return;
+      answered = true;
+      var item = questions[idx];
+      var buttons = optionsEl.querySelectorAll('.qz-opt');
+      buttons.forEach(function(b, bi){
+        b.disabled = true;
+        if (bi === item.correct) b.classList.add('correct');
+        else if (bi === i) b.classList.add('wrong');
+      });
+      if (i === item.correct){
+        score++;
+        scoreEl.textContent = score;
+        tone(700 + score * 8, 0.12, 'square', 0.06);
+      } else {
+        tone(150, 0.3, 'sawtooth', 0.07);
+      }
+      setTimeout(function(){
+        idx++;
+        if (idx >= questions.length) finishQuiz(); else renderQuestion();
+      }, 850);
+    }
+
+    function finishQuiz(){
+      playing = false;
+      progressBar.style.width = '100%';
+      qEl.textContent = 'Quiz complete.';
+      optionsEl.innerHTML = '';
+      if (score === questions.length){
+        tone(880, 0.5, 'square', 0.08);
+        var name = '';
+        try { name = window.prompt('Perfect score — all ' + questions.length + ' correct! Enter your name for the wall:', ''); } catch(e){ name = ''; }
+        if (name && name.trim()){
+          var clean = name.trim().slice(0, 24);
+          var names = [];
+          try { names = JSON.parse(localStorage.getItem('quiz_hof') || '[]'); } catch(e){ names = []; }
+          names.unshift(clean);
+          names = names.slice(0, 20);
+          try { localStorage.setItem('quiz_hof', JSON.stringify(names)); } catch(e){}
+          loadHof();
+        }
+        msgEl.textContent = 'Perfect score — ' + questions.length + '/' + questions.length + '. Nice work.';
+      } else {
+        tone(200, 0.5, 'triangle', 0.06);
+        msgEl.textContent = 'You scored ' + score + '/' + questions.length + '. Give it another go?';
+      }
+      startBtn.textContent = 'Play again';
       startBtn.style.display = 'inline-block';
     }
 
-    function startGame(){
+    function startQuiz(){
       playing = true;
-      sequence = [];
-      round = 0;
-      roundEl.textContent = 0;
+      idx = 0;
+      score = 0;
+      scoreEl.textContent = 0;
       startBtn.style.display = 'none';
-      nextRound();
+      renderQuestion();
     }
 
-    pads.forEach(function(pad, i){
-      pad.addEventListener('click', function(){
-        if (!playing || !accepting) return;
-        litPad(i, 260);
-        if (i === sequence[playerStep]){
-          playerStep++;
-          if (playerStep === sequence.length){
-            accepting = false;
-            nextRound();
-          }
-        } else {
-          endGame();
-        }
-      });
-    });
-
-    startBtn.addEventListener('click', startGame);
+    startBtn.addEventListener('click', startQuiz);
   })();
 
   // engineering console
