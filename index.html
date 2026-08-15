@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kaustav Nandy — Concept 1 (Interactive)</title>
+<title>Kaustav Nandy — Electrical Expert, Metro Rail</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -55,11 +55,24 @@
   .row:first-of-type{border-top:none;}
   .row .label{color:var(--text-dim); display:flex; align-items:center; gap:8px;}
   .row .val{color:var(--text); font-weight:700;}
-  .scope{overflow:hidden; width:100%; height:52px; background:var(--panel-2); border:1px solid var(--border); border-radius:6px; margin-top:16px; position:relative;}
+  .scope{overflow:hidden; width:100%; height:78px; background:var(--panel-2); border:1px solid var(--border); border-radius:6px; margin-top:16px; position:relative;}
   .scope-tag{position:absolute; top:6px; left:10px; font-size:9px; letter-spacing:1.5px; color:var(--cyan); z-index:2;}
-  .scope-svg{width:200%; height:100%; display:block;}
-  .scope-track{animation:scopeMove 4s linear infinite;}
-  @keyframes scopeMove{from{transform:translateX(0);}to{transform:translateX(-400px);}}
+  .scope-legend{position:absolute; bottom:5px; right:10px; font-size:8px; letter-spacing:.5px; color:var(--text-dim); z-index:2; display:flex; align-items:center; gap:3px;}
+  .scope-legend i{display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:1px;}
+  .scope-canvas{width:100%; height:100%; display:block;}
+  .panel-link{display:block; margin-top:16px; font-size:12px; color:var(--cyan); text-align:center; padding:9px; border:1px solid var(--border); border-radius:6px; transition:.15s;}
+  .panel-link:hover{border-color:var(--cyan); background:rgba(0,217,255,.06);}
+
+  /* waveform lab */
+  .wf-controls{display:flex; gap:32px; margin-bottom:20px; flex-wrap:wrap;}
+  .wf-group{display:flex; align-items:center; gap:10px;}
+  .wf-label{font-size:11px; letter-spacing:1.5px; color:var(--text-dim); text-transform:uppercase;}
+  .wf-btns{display:flex; gap:6px;}
+  .wf-btn{padding:7px 16px; font-size:12px; letter-spacing:1px; text-transform:uppercase; border:1px solid var(--border); background:var(--panel-2); color:var(--text-dim); border-radius:20px; cursor:pointer; transition:.15s;}
+  .wf-btn:hover{border-color:var(--cyan); color:var(--text);}
+  .wf-btn.active{background:rgba(0,217,255,.12); border-color:var(--cyan); color:var(--cyan);}
+  .wf-scope{height:230px; margin-top:0;}
+  .wf-readout{margin-top:14px; font-size:12.5px; color:var(--text-dim);}
 
   section{padding:20px 0 70px;}
   .section-eyebrow{font-size:11px; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-bottom:6px; display:flex; align-items:center; gap:10px;}
@@ -97,7 +110,8 @@
   .rerun-btn{padding:9px 18px; border-radius:20px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; background:var(--panel); border:1px solid var(--border); color:var(--text-dim); cursor:pointer;}
   .rerun-btn:hover{color:var(--cyan); border-color:var(--cyan);}
   .toggle-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:12px;}
-  .skill-toggle{display:flex; align-items:center; gap:12px; padding:13px 16px; background:var(--panel); border:1px solid var(--border); border-radius:8px; font-size:13px;}
+  .skill-toggle{display:flex; align-items:center; gap:12px; padding:13px 16px; background:var(--panel); border:1px solid var(--border); border-radius:8px; font-size:13px; cursor:pointer; transition:border-color .15s;}
+  .skill-toggle:hover{border-color:var(--cyan);}
   .switch{width:34px; height:18px; border-radius:9px; background:var(--panel-2); position:relative; flex-shrink:0; border:1px solid var(--border); transition:.2s;}
   .switch.on{background:rgba(61,220,132,.15); border-color:var(--green);}
   .switch .thumb{width:12px; height:12px; border-radius:50%; background:var(--text-dim); position:absolute; top:2px; left:2px; transition:.2s;}
@@ -124,11 +138,115 @@
   .stamp small{display:block; font-family:'Space Mono',monospace; font-weight:400; font-size:11px; letter-spacing:1px; margin-top:8px; color:var(--text-dim);}
   .reset-link{position:absolute; top:18px; right:20px; font-size:11px; color:var(--text-dim); text-decoration:underline; cursor:pointer; background:none; border:none;}
 
+  /* project modules */
+  .module-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:16px;}
+  .module-card{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px 20px; display:flex; flex-direction:column; gap:10px;}
+  .mod-head{display:flex; justify-content:space-between; align-items:center;}
+  .mod-id{font-size:11px; letter-spacing:1.5px; color:var(--text-dim);}
+  .led.amber{background:var(--amber); box-shadow:0 0 6px var(--amber); animation:none; opacity:.85;}
+  .mod-title{font-family:'Oswald',sans-serif; font-size:16px; font-weight:600; letter-spacing:.3px;}
+  .mod-desc{font-size:12.5px; color:var(--text-dim); line-height:1.6; flex:1;}
+  .mod-tags{display:flex; gap:8px; flex-wrap:wrap;}
+  .tag-chip{font-size:10px; letter-spacing:.5px; padding:3px 9px; border:1px solid var(--border); border-radius:12px; color:var(--text-dim);}
+  .mod-link{font-size:12px; color:var(--cyan); align-self:flex-start;}
+  .mod-link:hover{text-decoration:underline;}
+  .mod-link.muted{color:var(--text-dim);}
+
+  /* credentials */
+  .cred-grid{display:grid; grid-template-columns:1.2fr 1fr; gap:48px; margin-top:26px;}
+  .cred-label{font-size:11px; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-bottom:14px;}
+  .cert-list{display:flex; flex-direction:column; gap:10px;}
+  .cert-row{display:flex; align-items:center; gap:14px; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px 14px;}
+  .id-badge{width:36px; height:36px; border-radius:50%; background:var(--panel-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--cyan); flex-shrink:0;}
+  .cert-body{flex:1;}
+  .cert-name{font-size:13px;}
+  .cert-sub{font-size:11px; color:var(--text-dim); margin-top:2px;}
+  .cert-verify{font-size:11px; color:var(--cyan); white-space:nowrap;}
+  .cert-verify:hover{text-decoration:underline;}
+  .cert-verify.muted{color:var(--text-dim);}
+
+  .edu-item, .award-item{display:flex; gap:14px; padding:12px 0; border-top:1px solid var(--border);}
+  .edu-item:first-of-type{border-top:none;}
+  .edu-year{font-family:'Oswald',sans-serif; font-size:14px; color:var(--amber); width:44px; flex-shrink:0;}
+  .edu-degree{font-size:13px;}
+  .edu-school{font-size:11px; color:var(--text-dim); margin-top:2px;}
+  .award-item{border-top:1px solid var(--border);}
+  .award-mark{color:var(--amber); font-size:14px; width:44px; flex-shrink:0;}
+
+  .std-grid{display:flex; flex-direction:column; gap:0; border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-top:8px;}
+  .std-row{display:flex; gap:20px; padding:13px 18px; background:var(--panel); border-top:1px solid var(--border); font-size:12.5px;}
+  .std-row:first-child{border-top:none;}
+  .std-cat{color:var(--text); font-weight:700; width:230px; flex-shrink:0;}
+  .std-vals{color:var(--text-dim);}
+
+  /* contact */
+  .contact-panel{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:30px 32px; display:flex; align-items:center; justify-content:space-between; gap:30px; flex-wrap:wrap;}
+  .contact-lead{font-size:14px; max-width:420px; line-height:1.6; margin-bottom:16px;}
+  .contact-links{display:flex; flex-direction:column; gap:10px; font-size:13px;}
+  .contact-links a, .contact-links span{color:var(--text-dim); display:flex; align-items:center; gap:8px;}
+  .contact-links a:hover{color:var(--cyan);}
+
+  /* fault finder game */
+  .ff-head{display:flex; align-items:center; gap:26px; margin-bottom:22px; flex-wrap:wrap;}
+  .ff-stat{display:flex; flex-direction:column; align-items:flex-start;}
+  .ff-stat span{font-size:10px; letter-spacing:1.5px; color:var(--text-dim); text-transform:uppercase;}
+  .ff-stat b{font-family:'Oswald',sans-serif; font-size:22px; color:var(--amber);}
+  .ff-timer-wrap{flex:1; height:8px; background:var(--panel-2); border-radius:4px; overflow:hidden; min-width:140px;}
+  .ff-timer-bar{height:100%; width:100%; background:var(--cyan); transition:width .05s linear, background .2s;}
+  .relay-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(90px,1fr)); gap:12px; margin-bottom:18px;}
+  .relay{aspect-ratio:1; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); color:var(--text-dim); font-family:'Space Mono',monospace; font-size:13px; cursor:pointer; transition:.15s;}
+  .relay:hover{border-color:var(--text-dim);}
+  .relay.fault{background:rgba(226,75,74,.15); border-color:#E24B4A; color:#ff8f8f; animation:faultPulse .5s ease-in-out infinite;}
+  @keyframes faultPulse{0%,100%{box-shadow:0 0 0 rgba(226,75,74,.5);}50%{box-shadow:0 0 16px rgba(226,75,74,.7);}}
+  .ff-msg{font-size:13px; color:var(--text-dim); margin-bottom:16px; min-height:18px;}
+  .rerun-btn.active{color:var(--cyan); border-color:var(--cyan);}
+
+  /* breaker sequence game */
+  .seq-pad-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:280px; margin:0 auto 18px;}
+  .seq-pad{aspect-ratio:1; border-radius:14px; border:1px solid var(--border); cursor:pointer; opacity:.5; transition:opacity .1s, transform .1s;}
+  .seq-pad:active{transform:scale(.96);}
+  .seq-pad.lit{opacity:1; box-shadow:0 0 24px currentColor;}
+  .seq-cyan{background:var(--cyan); color:var(--cyan);}
+  .seq-amber{background:var(--amber); color:var(--amber);}
+  .seq-green{background:var(--green); color:var(--green);}
+  .seq-purple{background:var(--purple); color:var(--purple);}
+
+  /* terminal console */
+  .term-window{background:#0D1117; border:1px solid var(--border); border-radius:10px; overflow:hidden; font-family:'Space Mono',monospace;}
+  .term-bar{display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--panel); border-bottom:1px solid var(--border);}
+  .term-dot{width:10px; height:10px; border-radius:50%;}
+  .term-dot.red{background:#E24B4A;}
+  .term-dot.amber{background:var(--amber);}
+  .term-dot.green{background:var(--green);}
+  .term-title{margin-left:10px; font-size:11px; color:var(--text-dim); letter-spacing:1px;}
+  .term-body{padding:18px 20px; height:260px; overflow-y:auto; font-size:13px; line-height:1.7;}
+  .term-line{color:var(--text-dim); white-space:pre-wrap; word-break:break-word;}
+  .term-line.echo{color:var(--text);}
+  .term-line.echo::before{content:'kn@substation:~$ '; color:var(--cyan);}
+  .term-cmd{color:var(--cyan);}
+  .term-input-row{display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--border);}
+  .term-prompt{color:var(--cyan); font-size:13px;}
+  .term-input{flex:1; background:transparent; border:none; outline:none; color:var(--text); font-family:'Space Mono',monospace; font-size:13px;}
+
+  /* logo easter egg */
+  .volt-flash{position:fixed; inset:0; background:radial-gradient(circle, rgba(0,217,255,.35), rgba(18,22,28,.9)); z-index:999; opacity:0; pointer-events:none; transition:opacity .15s;}
+  .volt-flash.show{opacity:1;}
+  .volt-toast{position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); font-family:'Oswald',sans-serif; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--cyan); font-size:20px; text-align:center; z-index:1000; opacity:0; transition:opacity .2s; pointer-events:none;}
+  .volt-toast.show{opacity:1;}
+  .volt-toast small{display:block; font-family:'Space Mono',monospace; font-weight:400; font-size:12px; color:var(--text-dim); margin-top:8px; letter-spacing:1px; text-transform:none;}
+
   footer{border-top:1px solid var(--border); padding:26px 0; text-align:center;}
   .contact-row{display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; font-size:12px;}
   .contact-row a{color:var(--text-dim);}
   .contact-row a:hover{color:var(--cyan);}
   footer .fine{font-size:11px; color:var(--text-dim); letter-spacing:1px;}
+
+  @media(max-width:780px){
+    .cred-grid{grid-template-columns:1fr; gap:32px;}
+    .std-row{flex-direction:column; gap:4px;}
+    .std-cat{width:auto;}
+    .contact-panel{flex-direction:column; align-items:flex-start;}
+  }
 
   @media(max-width:820px){
     .hero-grid{grid-template-columns:1fr;}
@@ -143,6 +261,8 @@
 <body>
 
 <canvas id="bgCanvas"></canvas>
+<div class="volt-flash" id="voltFlash"></div>
+<div class="volt-toast" id="voltToast">⚡ Overvoltage detected<small>Systems nominal. Nice reflexes.</small></div>
 
 <nav>
   <div class="wrap">
@@ -150,8 +270,11 @@
     <div class="navlinks">
       <a href="#map"><span class="dot-sm"></span>Career map</a>
       <a href="#systems"><span class="dot-sm"></span>Systems</a>
-      <a href="#inspection"><span class="dot-sm"></span>Inspection</a>
-      <a href="#"><span class="dot-sm"></span>Contact</a>
+      <a href="#waveform"><span class="dot-sm"></span>Waveform lab</a>
+      <a href="#projects"><span class="dot-sm"></span>Projects</a>
+      <a href="#faultfinder"><span class="dot-sm"></span>Fault finder</a>
+      <a href="#console"><span class="dot-sm"></span>Console</a>
+      <a href="#contact"><span class="dot-sm"></span>Contact</a>
     </div>
   </div>
 </nav>
@@ -180,15 +303,7 @@
       <div class="row"><span class="label"><span class="dot-sm"></span>Current role</span><span class="val">HSRC / RVNL</span></div>
       <div class="row"><span class="label"><span class="dot-sm"></span>Active corridor</span><span class="val">Line 6 · Line 3</span></div>
       <div class="row"><span class="label"><span class="dot-sm"></span>Stations covered</span><span class="val">31+</span></div>
-      <div class="scope">
-        <span class="scope-tag">LIVE — CH.1</span>
-        <svg viewBox="0 0 800 60" preserveAspectRatio="none" class="scope-svg">
-          <g class="scope-track">
-            <path d="M0,30 Q10,4 20,30 T40,30 T60,30 T80,8 T100,30 T120,52 T140,30 T160,30 T180,14 T200,30 T220,30 T240,46 T260,30 T280,8 T300,30 T320,30 T340,18 T360,30 T380,30 T400,30" fill="none" stroke="#00D9FF" stroke-width="2"/>
-            <path d="M400,30 Q410,4 420,30 T440,30 T460,30 T480,8 T500,30 T520,52 T540,30 T560,30 T580,14 T600,30 T620,30 T640,46 T660,30 T680,8 T700,30 T720,30 T740,18 T760,30 T780,30 T800,30" fill="none" stroke="#00D9FF" stroke-width="2"/>
-          </g>
-        </svg>
-      </div>
+      <a href="#waveform" class="panel-link">▸ Open live waveform lab</a>
     </div>
   </div>
 </header>
@@ -231,9 +346,197 @@
       <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>Multidisciplinary coordination<span class="lvl expert">Expert</span></div>
       <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>Fire, suppression &amp; hydrant<span class="lvl advanced">Advanced</span></div>
       <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>HVAC systems<span class="lvl advanced">Advanced</span></div>
-      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>UPS, Battery &amp; DC power <span class="lvl advanced">Advanced</span></div>
+      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>UPS / DC power &amp; battery<span class="lvl advanced">Advanced</span></div>
       <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>BOQ, tendering &amp; analysis<span class="lvl advanced">Advanced</span></div>
       <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>AutoCAD · MATLAB · Primavera<span class="lvl proficient">Proficient</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="waveform">
+  <div class="wrap">
+    <div class="section-eyebrow">// interactive <span class="hint">▸ switch phases and connect a load</span></div>
+    <div class="section-title">Waveform lab</div>
+    <p class="section-sub">A live AC scope. Switch between single-phase and three-phase supply, then connect a resistive, inductive, or capacitive load and watch the current respond in real time.</p>
+
+    <div class="game-panel">
+      <div class="wf-controls">
+        <div class="wf-group">
+          <span class="wf-label">Supply</span>
+          <div class="wf-btns">
+            <button class="wf-btn active" data-phase="3">3-phase</button>
+            <button class="wf-btn" data-phase="1">1-phase</button>
+          </div>
+        </div>
+        <div class="wf-group">
+          <span class="wf-label">Load</span>
+          <div class="wf-btns">
+            <button class="wf-btn active" data-load="R">R — resistive</button>
+            <button class="wf-btn" data-load="L">L — inductive</button>
+            <button class="wf-btn" data-load="C">C — capacitive</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scope wf-scope">
+        <span class="scope-tag">LIVE — V / I</span>
+        <span class="scope-legend"><i style="background:#E24B4A"></i>R <i style="background:#FFB020"></i>Y <i style="background:#00D9FF"></i>B &nbsp; — V &nbsp; ┄ I</span>
+        <canvas id="wfCanvas" class="scope-canvas"></canvas>
+      </div>
+
+      <div class="wf-readout" id="wfReadout">Resistive load — current in phase with voltage (0° shift).</div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="section-eyebrow">// deployed &amp; in development</div>
+    <div class="section-title">Project modules</div>
+    <p class="section-sub">Independent builds alongside the day job — spanning asset tracking, computer vision, power systems modelling, and renewable integration.</p>
+
+    <div class="module-grid">
+      <div class="module-card">
+        <div class="mod-head"><span class="mod-id">MOD-01</span><span class="led"></span></div>
+        <div class="mod-title">Electrical Asset Management System</div>
+        <p class="mod-desc">Centralized data management and service record system for electrical assets under the Kolkata Metro Line 6 corridor.</p>
+        <div class="mod-tags"><span class="tag-chip">Asset Mgmt</span><span class="tag-chip">Metro Line 6</span></div>
+        <a class="mod-link" href="https://script.google.com/macros/s/AKfycbxu-85N8l9rOQvZSiJFiAWNAp3UaIXoSOVr9h05RPmkGGaiwuY7lCkrpwJ6ZSV3faRK/exec">View live ↗</a>
+      </div>
+      <div class="module-card">
+        <div class="mod-head"><span class="mod-id">MOD-02</span><span class="led amber"></span></div>
+        <div class="mod-title">Third Rail Alignment Analysis</div>
+        <p class="mod-desc">Python-based video analytics tool for third rail alignment assessment, calibration, and inspection.</p>
+        <div class="mod-tags"><span class="tag-chip">Python</span><span class="tag-chip">Video analytics</span></div>
+        <span class="mod-link muted">Docs pending</span>
+      </div>
+      <div class="module-card">
+        <div class="mod-head"><span class="mod-id">MOD-03</span><span class="led amber"></span></div>
+        <div class="mod-title">Power Consumption Optimisation</div>
+        <p class="mod-desc">M.Tech research modelling and simulating traction power consumption to optimise energy utilisation in railway electrical systems.</p>
+        <div class="mod-tags"><span class="tag-chip">MATLAB</span><span class="tag-chip">Electric power</span></div>
+      </div>
+      <div class="module-card">
+        <div class="mod-head"><span class="mod-id">MOD-04</span><span class="led amber"></span></div>
+        <div class="mod-title">THD Analysis in LED Driver Circuits</div>
+        <p class="mod-desc">B.Tech study analysing and mitigating Total Harmonic Distortion in LED driver circuits in accordance with IEEE 519.</p>
+        <div class="mod-tags"><span class="tag-chip">IEEE 519</span><span class="tag-chip">Power quality</span></div>
+      </div>
+      <div class="module-card">
+        <div class="mod-head"><span class="mod-id">MOD-05</span><span class="led amber"></span></div>
+        <div class="mod-title">Solar Grid Synchronisation System</div>
+        <p class="mod-desc">Photovoltaic grid-interfacing system design, focused on inverter control strategies and grid stability.</p>
+        <div class="mod-tags"><span class="tag-chip">Solar PV</span><span class="tag-chip">Grid sync</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="credentials">
+  <div class="wrap">
+    <div class="section-eyebrow">// verified &amp; on file</div>
+    <div class="section-title">Credentials</div>
+
+    <div class="cred-grid">
+      <div>
+        <div class="cred-label">Certifications</div>
+        <div class="cert-list">
+          <div class="cert-row">
+            <div class="id-badge">PM</div>
+            <div class="cert-body"><div class="cert-name">Google Project Management</div><div class="cert-sub">Professional Certificate</div></div>
+            <a class="cert-verify" href="https://www.coursera.org/account/accomplishments/professional-cert/QOCVD2H9YVPT">Verify ↗</a>
+          </div>
+          <div class="cert-row">
+            <div class="id-badge">FI</div>
+            <div class="cert-body"><div class="cert-name">Risk Management Under FIDIC Contracts</div><div class="cert-sub">Contract &amp; Risk Management</div></div>
+            <a class="cert-verify" href="https://hyperstack.id/credential/49468031-e07e-43de-9e6d-65710239050d">Verify ↗</a>
+          </div>
+          <div class="cert-row">
+            <div class="id-badge">DC</div>
+            <div class="cert-body"><div class="cert-name">Data Center Efficiency</div><div class="cert-sub">Reducing Electrical Power Consumption</div></div>
+            <span class="cert-verify muted">On file</span>
+          </div>
+          <div class="cert-row">
+            <div class="id-badge">FS</div>
+            <div class="cert-body"><div class="cert-name">Fire Safety Management (FSM)</div><div class="cert-sub">Fire &amp; Life Safety Compliance</div></div>
+            <a class="cert-verify" href="https://credentials.itcilo.org/0f2b6fcd-5280-42e1-b771-d9d0def313b5#acc.30JimNqx">Verify ↗</a>
+          </div>
+          <div class="cert-row">
+            <div class="id-badge">6σ</div>
+            <div class="cert-body"><div class="cert-name">Lean Six Sigma White Belt</div><div class="cert-sub">Process Improvement</div></div>
+            <span class="cert-verify muted">On file</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="cred-label">Education</div>
+        <div class="edu-item">
+          <div class="edu-year">2020</div>
+          <div><div class="edu-degree">M.Tech — Power Electronics &amp; Electrical Drives</div><div class="edu-school">IIT (ISM) Dhanbad, Jharkhand</div></div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-year">2017</div>
+          <div><div class="edu-degree">B.Tech — Electrical Engineering</div><div class="edu-school">CIEM, MAKAUT, Kolkata</div></div>
+        </div>
+
+        <div class="cred-label" style="margin-top:26px;">Awards &amp; recognition</div>
+        <div class="award-item"><span class="award-mark">◆</span><div><div class="edu-degree">IEEE Green Technology Award, 2017</div><div class="edu-school">Bluetooth Mesh Switch for smart energy management</div></div></div>
+        <div class="award-item"><span class="award-mark">◆</span><div><div class="edu-degree">ISLE Best Technical Paper Award, 2018</div><div class="edu-school">Power optimisation research, Indian Society of Lighting Engineers</div></div></div>
+        <div class="award-item"><span class="award-mark">◆</span><div><div class="edu-degree">Featured Project, Instructables.com</div><div class="edu-school">Binary Watch microcontroller build — 81,000+ views</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faultfinder">
+  <div class="wrap">
+    <div class="section-eyebrow">// reflex game <span class="hint">▸ spot the fault before it trips</span></div>
+    <div class="section-title">Fault finder</div>
+    <p class="section-sub">A relay lights up faulty somewhere on the panel. Click it before the bar runs out — the panel gets faster every round.</p>
+
+    <div class="game-panel">
+      <div class="ff-head">
+        <div class="ff-stat"><span>Score</span><b id="ffScore">0</b></div>
+        <div class="ff-stat"><span>Best</span><b id="ffBest">0</b></div>
+        <div class="ff-timer-wrap"><div class="ff-timer-bar" id="ffTimerBar"></div></div>
+        <button class="rerun-btn active" id="ffSfx">♪ SFX: ON</button>
+      </div>
+      <div class="relay-grid" id="relayGrid">
+        <button class="relay" data-i="0">B1</button>
+        <button class="relay" data-i="1">B2</button>
+        <button class="relay" data-i="2">B3</button>
+        <button class="relay" data-i="3">B4</button>
+        <button class="relay" data-i="4">B5</button>
+        <button class="relay" data-i="5">B6</button>
+      </div>
+      <div class="ff-msg" id="ffMsg">Ready when you are.</div>
+      <button class="btn btn-primary" id="ffStart">Start round</button>
+    </div>
+  </div>
+</section>
+
+<section id="sequence">
+  <div class="wrap">
+    <div class="section-eyebrow">// memory game <span class="hint">▸ watch the panel, then repeat it</span></div>
+    <div class="section-title">Breaker sequence</div>
+    <p class="section-sub">The panel flashes a sequence of relays — repeat it back in order. Every round adds one more step and speeds things up. How far can you push it?</p>
+
+    <div class="game-panel">
+      <div class="ff-head">
+        <div class="ff-stat"><span>Round</span><b id="seqRound">0</b></div>
+        <div class="ff-stat"><span>Best</span><b id="seqBest">0</b></div>
+        <div class="ff-timer-wrap" style="visibility:hidden;"></div>
+        <button class="rerun-btn active" id="seqSfx">♪ SFX: ON</button>
+      </div>
+      <div class="seq-pad-grid" id="seqPads">
+        <button class="seq-pad seq-cyan" data-i="0" aria-label="Relay 1"></button>
+        <button class="seq-pad seq-amber" data-i="1" aria-label="Relay 2"></button>
+        <button class="seq-pad seq-green" data-i="2" aria-label="Relay 3"></button>
+        <button class="seq-pad seq-purple" data-i="3" aria-label="Relay 4"></button>
+      </div>
+      <div class="ff-msg" id="seqMsg">Press start, then watch closely.</div>
+      <button class="btn btn-primary" id="seqStart">Start sequence</button>
     </div>
   </div>
 </section>
@@ -275,14 +578,49 @@
   </div>
 </section>
 
-<footer>
-  <div class="contact-row">
-    <a href="tel:+918017529272">+91-8017529272</a>
-    <a href="mailto:Kaustavnandy017@gmail.com">Kaustavnandy017@gmail.com</a>
-    <a href="http://www.linkedin.com/in/kaustav-nandy17">linkedin.com/in/kaustav-nandy17</a>
-    <span>Kolkata, India</span>
+<section id="console">
+  <div class="wrap">
+    <div class="section-eyebrow">// interactive <span class="hint">▸ try typing "help"</span></div>
+    <div class="section-title">Engineering console</div>
+    <p class="section-sub">A direct line into the system. Type a command below.</p>
+
+    <div class="term-window">
+      <div class="term-bar">
+        <span class="term-dot red"></span><span class="term-dot amber"></span><span class="term-dot green"></span>
+        <span class="term-title">kn@substation:~</span>
+      </div>
+      <div class="term-body" id="termBody">
+        <div class="term-line">Welcome to the KN substation console. Type <span class="term-cmd">help</span> to get started.</div>
+      </div>
+      <div class="term-input-row">
+        <span class="term-prompt">kn@substation:~$</span>
+        <input type="text" id="termInput" class="term-input" autocomplete="off" spellcheck="false" aria-label="Console command input">
+      </div>
+    </div>
   </div>
-  <div class="fine">KAUSTAV NANDY — DESIGN CONCEPT 01 (INTERACTIVE) — CONTROL ROOM</div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="section-eyebrow">// open channel</div>
+    <div class="section-title">Get in touch</div>
+    <div class="contact-panel">
+      <div>
+        <div class="contact-lead">Available for metro rail, transit infrastructure, and mission-critical E&amp;M engagements.</div>
+        <div class="contact-links">
+          <a href="tel:+918017529272"><span class="dot-sm"></span>+91-8017529272</a>
+          <a href="mailto:Kaustavnandy017@gmail.com"><span class="dot-sm"></span>Kaustavnandy017@gmail.com</a>
+          <a href="http://www.linkedin.com/in/kaustav-nandy17"><span class="dot-sm"></span>linkedin.com/in/kaustav-nandy17</a>
+          <span><span class="dot-sm"></span>Kolkata, India</span>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="mailto:Kaustavnandy017@gmail.com">Transmit message</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fine">KAUSTAV NANDY — ELECTRICAL EXPERT (E&amp;M), METRO RAIL — CONTROL ROOM BUILD</div>
 </footer>
 
 <script>
@@ -398,6 +736,107 @@
   }
   window.addEventListener('load', function(){ setTimeout(runDiagnostic, 500); });
   document.getElementById('rerunBtn').addEventListener('click', runDiagnostic);
+
+  // make each skill toggle individually clickable
+  document.querySelectorAll('.skill-toggle').forEach(function(item){
+    item.setAttribute('role', 'switch');
+    item.addEventListener('click', function(){
+      var sw = item.querySelector('.switch');
+      if (!sw) return;
+      sw.classList.toggle('on');
+      item.setAttribute('aria-checked', sw.classList.contains('on'));
+    });
+  });
+
+  // waveform lab — interactive 3-phase / 1-phase scope with selectable R/L/C load
+  (function(){
+    var canvas = document.getElementById('wfCanvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w, h, t = 0;
+    var phaseMode = 3;
+    var loadType = 'R';
+    var loadParams = {
+      R: { lag: 0, ampScale: 1.0, desc: 'Resistive load — current in phase with voltage (0° shift).' },
+      L: { lag: Math.PI / 2, ampScale: 0.7, desc: 'Inductive load — current lags voltage by 90°, and draws less amplitude.' },
+      C: { lag: -Math.PI / 2, ampScale: 1.25, desc: 'Capacitive load — current leads voltage by 90°, with higher charging current.' }
+    };
+    var allPhases = [
+      { shift: 0, color: '#E24B4A' },
+      { shift: 2 * Math.PI / 3, color: '#FFB020' },
+      { shift: 4 * Math.PI / 3, color: '#00D9FF' }
+    ];
+
+    function resize(){
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawWave(amp, lagRad, dashed){
+      var freq = (Math.PI * 2 * 3) / w;
+      ctx.beginPath();
+      for (var x = 0; x <= w; x += 3){
+        var y = h / 2 - amp * Math.sin(x * freq - t + lagRad);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function frame(){
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(138,149,163,0.18)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+      var phasesToShow = phaseMode === 3 ? allPhases : [allPhases[0]];
+      var lp = loadParams[loadType];
+
+      phasesToShow.forEach(function(p){
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([]);
+        ctx.strokeStyle = p.color;
+        drawWave(h * 0.34, p.shift, false);
+      });
+      phasesToShow.forEach(function(p){
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = p.color + 'b0';
+        drawWave(h * 0.34 * 0.55 * lp.ampScale, p.shift + lp.lag, true);
+      });
+      ctx.setLineDash([]);
+
+      t += 0.045;
+      if (!reduceMotion) requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    if (reduceMotion) frame(); else requestAnimationFrame(frame);
+
+    var phaseBtns = document.querySelectorAll('[data-phase]');
+    var loadBtns = document.querySelectorAll('[data-load]');
+    var readout = document.getElementById('wfReadout');
+
+    phaseBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        phaseMode = parseInt(btn.dataset.phase, 10);
+        phaseBtns.forEach(function(b){ b.classList.toggle('active', b === btn); });
+      });
+    });
+    loadBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        loadType = btn.dataset.load;
+        loadBtns.forEach(function(b){ b.classList.toggle('active', b === btn); });
+        if (readout) readout.textContent = loadParams[loadType].desc;
+      });
+    });
+  })();
 
   // CRS inspection mini-game
   var totalChecks = document.querySelectorAll('.check-row').length;
@@ -560,6 +999,361 @@
     } else {
       step(0);
     }
+  })();
+
+  // fault finder game
+  (function(){
+    var relays = document.querySelectorAll('.relay');
+    if (!relays.length) return;
+    var scoreEl = document.getElementById('ffScore');
+    var bestEl = document.getElementById('ffBest');
+    var timerBar = document.getElementById('ffTimerBar');
+    var msgEl = document.getElementById('ffMsg');
+    var startBtn = document.getElementById('ffStart');
+    var sfxBtn = document.getElementById('ffSfx');
+    var score = 0, best = 0, faultIndex = -1, timeLimit = 4200, timeLeft = 0, timerId = null, playing = false;
+    var soundOn = true;
+    var audioCtx = null;
+
+    function beep(freq, duration, type, vol){
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || 'square';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol || 0.07, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e){}
+    }
+
+    if (sfxBtn){
+      sfxBtn.addEventListener('click', function(){
+        soundOn = !soundOn;
+        sfxBtn.textContent = soundOn ? '♪ SFX: ON' : '♪ SFX: OFF';
+        sfxBtn.classList.toggle('active', soundOn);
+      });
+    }
+
+    try { best = parseInt(localStorage.getItem('ff_best'), 10) || 0; } catch(e){ best = 0; }
+    bestEl.textContent = best;
+
+    function pickFault(){
+      var idx;
+      do { idx = Math.floor(Math.random() * relays.length); } while (idx === faultIndex);
+      faultIndex = idx;
+      relays.forEach(function(r, i){ r.classList.toggle('fault', i === idx); });
+    }
+
+    function tick(){
+      timeLeft -= 50;
+      var pct = Math.max(timeLeft / timeLimit, 0) * 100;
+      timerBar.style.width = pct + '%';
+      timerBar.style.background = pct < 30 ? '#E24B4A' : (pct < 60 ? 'var(--amber)' : 'var(--cyan)');
+      if (timeLeft <= 0) endGame(false);
+    }
+
+    function nextRound(){
+      timeLimit = Math.max(1600, 4200 - score * 220);
+      timeLeft = timeLimit;
+      pickFault();
+      clearInterval(timerId);
+      timerId = setInterval(tick, 50);
+    }
+
+    function endGame(tripped){
+      playing = false;
+      clearInterval(timerId);
+      relays.forEach(function(r){ r.classList.remove('fault'); });
+      beep(120, 0.4, 'sawtooth', 0.09);
+      if (score > best){
+        best = score;
+        try { localStorage.setItem('ff_best', best); } catch(e){}
+        bestEl.textContent = best;
+      }
+      msgEl.textContent = tripped
+        ? 'Wrong relay — line tripped. Final score: ' + score + '.'
+        : 'Too slow — fault undetected. Final score: ' + score + '.';
+      startBtn.textContent = 'Try again';
+      startBtn.style.display = 'inline-block';
+    }
+
+    function startGame(){
+      playing = true;
+      score = 0;
+      scoreEl.textContent = score;
+      msgEl.textContent = 'Click the flashing relay.';
+      startBtn.style.display = 'none';
+      beep(660, 0.12, 'square', 0.06);
+      nextRound();
+    }
+
+    relays.forEach(function(r){
+      r.addEventListener('click', function(){
+        if (!playing) return;
+        var i = parseInt(r.dataset.i, 10);
+        if (i === faultIndex){
+          score++;
+          scoreEl.textContent = score;
+          beep(920 + score * 15, 0.1, 'square', 0.07);
+          nextRound();
+        } else {
+          endGame(true);
+        }
+      });
+    });
+
+    startBtn.addEventListener('click', startGame);
+  })();
+
+  // breaker sequence — Simon-style memory game
+  (function(){
+    var pads = document.querySelectorAll('.seq-pad');
+    if (!pads.length) return;
+    var roundEl = document.getElementById('seqRound');
+    var bestEl = document.getElementById('seqBest');
+    var msgEl = document.getElementById('seqMsg');
+    var startBtn = document.getElementById('seqStart');
+    var sfxBtn = document.getElementById('seqSfx');
+    var freqs = [261.63, 329.63, 392.00, 523.25];
+    var sequence = [], playerStep = 0, round = 0, best = 0;
+    var playing = false, accepting = false, soundOn = true, audioCtx = null;
+
+    try { best = parseInt(localStorage.getItem('seq_best'), 10) || 0; } catch(e){ best = 0; }
+    bestEl.textContent = best;
+
+    if (sfxBtn){
+      sfxBtn.addEventListener('click', function(){
+        soundOn = !soundOn;
+        sfxBtn.textContent = soundOn ? '♪ SFX: ON' : '♪ SFX: OFF';
+        sfxBtn.classList.toggle('active', soundOn);
+      });
+    }
+
+    function tone(freq, duration, type, vol){
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol || 0.09, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e){}
+    }
+
+    function litPad(i, duration){
+      var pad = pads[i];
+      pad.classList.add('lit');
+      tone(freqs[i], duration / 1000);
+      setTimeout(function(){ pad.classList.remove('lit'); }, Math.max(duration - 80, 80));
+    }
+
+    function playSequence(){
+      accepting = false;
+      playerStep = 0;
+      msgEl.textContent = 'Watch closely…';
+      var stepDuration = Math.max(320, 620 - round * 15);
+      var i = 0;
+      var interval = setInterval(function(){
+        litPad(sequence[i], stepDuration);
+        i++;
+        if (i >= sequence.length){
+          clearInterval(interval);
+          setTimeout(function(){
+            accepting = true;
+            msgEl.textContent = 'Your turn.';
+          }, stepDuration + 140);
+        }
+      }, stepDuration + 140);
+    }
+
+    function nextRound(){
+      round++;
+      roundEl.textContent = round;
+      sequence.push(Math.floor(Math.random() * pads.length));
+      setTimeout(playSequence, 500);
+    }
+
+    function endGame(){
+      playing = false;
+      accepting = false;
+      tone(110, 0.5, 'sawtooth', 0.08);
+      var reached = round - 1;
+      if (reached > best){
+        best = reached;
+        try { localStorage.setItem('seq_best', best); } catch(e){}
+        bestEl.textContent = best;
+      }
+      msgEl.textContent = 'Wrong breaker — sequence lost at round ' + round + '.';
+      startBtn.textContent = 'Try again';
+      startBtn.style.display = 'inline-block';
+    }
+
+    function startGame(){
+      playing = true;
+      sequence = [];
+      round = 0;
+      roundEl.textContent = 0;
+      startBtn.style.display = 'none';
+      nextRound();
+    }
+
+    pads.forEach(function(pad, i){
+      pad.addEventListener('click', function(){
+        if (!playing || !accepting) return;
+        litPad(i, 260);
+        if (i === sequence[playerStep]){
+          playerStep++;
+          if (playerStep === sequence.length){
+            accepting = false;
+            nextRound();
+          }
+        } else {
+          endGame();
+        }
+      });
+    });
+
+    startBtn.addEventListener('click', startGame);
+  })();
+
+  // engineering console
+  (function(){
+    var body = document.getElementById('termBody');
+    var input = document.getElementById('termInput');
+    if (!body || !input) return;
+    var history = [];
+    var histIdx = -1;
+
+    var commands = {
+      help: function(){
+        return [
+          'Available commands:',
+          '  about        — who is Kaustav',
+          '  skills       — core competencies',
+          '  experience   — career timeline',
+          '  projects     — project modules',
+          '  achievements — key wins',
+          '  contact      — reach out',
+          '  whoami       — quick identity check',
+          '  ls           — list files on this system',
+          '  clear        — clear the terminal'
+        ].join('\n');
+      },
+      about: function(){
+        return 'Electrical Expert (E&M), Metro Rail — 8.5+ years delivering E&M systems for mission-critical metro infrastructure across Kolkata\'s Purple and Orange lines.';
+      },
+      whoami: function(){ return 'kaustav_nandy — electrical_expert · metro_rail · kolkata,in'; },
+      skills: function(){
+        return ['Metro E&M systems', 'Panel design & distribution', 'Multidisciplinary coordination', 'Fire, suppression & hydrant', 'HVAC systems', 'UPS/DC power & battery', 'BOQ, tendering & analysis', 'AutoCAD · MATLAB · Primavera'].join('\n');
+      },
+      experience: function(){
+        return [
+          '2025–Present  Electrical Expert (E&M) — HSRC Infra Services / RVNL',
+          '2021–2025     Electrical Expert (E&M) — Voyants Solutions / RVNL',
+          '2018–2021     Building Automation & AV Engineer — PRYME Technologies',
+          '2017–2018     Robotics Testing Engineer — AB Soft Tech'
+        ].join('\n');
+      },
+      projects: function(){
+        return ['MOD-01  Electrical Asset Management System', 'MOD-02  Third Rail Alignment Analysis', 'MOD-03  Power Consumption Optimisation', 'MOD-04  THD Analysis in LED Driver Circuits', 'MOD-05  Solar Grid Synchronisation System'].join('\n');
+      },
+      achievements: function(){
+        return ['✔ 6+ CRS/CMRS approvals secured', '✔ Commissioned OCC/Data Centre for Line 3 & Line 6', '✔ Delivered first phase of the Purple Line to revenue service', '✔ IEEE Green Technology Award, 2017', '✔ ISLE Best Technical Paper Award, 2018'].join('\n');
+      },
+      contact: function(){
+        return ['phone:    +91-8017529272', 'email:    Kaustavnandy017@gmail.com', 'linkedin: linkedin.com/in/kaustav-nandy17', 'location: Kolkata, India'].join('\n');
+      },
+      ls: function(){ return 'about.txt   skills.log   experience.log   projects/   achievements.log   contact.txt'; },
+      date: function(){ return new Date().toString(); },
+      sudo: function(rest){
+        if (rest.join(' ').indexOf('hire') !== -1){
+          return 'Permission granted.\nInitiating onboarding sequence… done.\nWelcome aboard. ✔';
+        }
+        return 'sudo: this incident will be reported (not really).';
+      },
+      coffee: function(){ return 'Brewing… ☕\nError 418: coffee machine not found on this circuit.'; },
+      clear: function(){ body.innerHTML = ''; return null; }
+    };
+
+    function print(text, cls){
+      var div = document.createElement('div');
+      div.className = 'term-line' + (cls ? ' ' + cls : '');
+      div.textContent = text;
+      body.appendChild(div);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function run(raw){
+      var trimmed = raw.trim();
+      if (!trimmed) return;
+      print(trimmed, 'echo');
+      history.push(trimmed);
+      histIdx = history.length;
+      var parts = trimmed.split(/\s+/);
+      var cmd = parts[0].toLowerCase();
+      var rest = parts.slice(1);
+      var fn = commands[cmd];
+      if (fn){
+        var out = fn(rest);
+        if (out) print(out);
+      } else {
+        print('command not found: ' + cmd + ' — type "help" for a list.');
+      }
+    }
+
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){
+        run(input.value);
+        input.value = '';
+      } else if (e.key === 'ArrowUp'){
+        if (history.length){
+          histIdx = Math.max(0, histIdx - 1);
+          input.value = history[histIdx] || '';
+          e.preventDefault();
+        }
+      } else if (e.key === 'ArrowDown'){
+        if (history.length){
+          histIdx = Math.min(history.length, histIdx + 1);
+          input.value = history[histIdx] || '';
+          e.preventDefault();
+        }
+      }
+    });
+  })();
+
+  // logo easter egg
+  (function(){
+    var logo = document.querySelector('.logo-box');
+    var flash = document.getElementById('voltFlash');
+    var toast = document.getElementById('voltToast');
+    if (!logo || !flash || !toast) return;
+    var clicks = 0, lastClick = 0;
+    logo.style.cursor = 'pointer';
+    logo.addEventListener('click', function(){
+      var now = Date.now();
+      if (now - lastClick > 1400) clicks = 0;
+      lastClick = now;
+      clicks++;
+      if (clicks >= 5){
+        clicks = 0;
+        flash.classList.add('show');
+        setTimeout(function(){ flash.classList.remove('show'); }, 180);
+        toast.classList.add('show');
+        setTimeout(function(){ toast.classList.remove('show'); }, 1800);
+      }
+    });
   })();
 </script>
 
