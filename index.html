@@ -3,657 +3,565 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kaustav Nandy — Electrical Expert, Metro Rail</title>
+<title>Kaustav Nandy — Concept 1 (Interactive)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#F7F9FC;
-    --bg-soft:#EEF2F8;
-    --panel:#FFFFFF;
-    --line:#E3E9F1;
-    --navy:#0F172A;
-    --navy-soft:#334155;
-    --text-mid:#556173;
-    --text-low:#8A96A8;
-    --cyan:#0891B2;
-    --cyan-bright:#06B6D4;
-    --cyan-tint:#E5FAFE;
-    --amber:#D97706;
-    --amber-tint:#FEF3E2;
-    --green:#16A34A;
-    --shadow-sm:0 1px 2px rgba(15,23,42,.04), 0 1px 1px rgba(15,23,42,.03);
-    --shadow-md:0 4px 14px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.05);
-    --shadow-lg:0 20px 40px -12px rgba(15,23,42,.14);
-    --radius:14px;
+    --bg:#12161C; --panel:#1B222B; --panel-2:#222C37; --border:#2A323C;
+    --amber:#FFB020; --cyan:#00D9FF; --green:#3DDC84; --purple:#B98CFF; --orange:#FF8A3D;
+    --text:#E8EDF2; --text-dim:#8A95A3;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
   body{
-    background:var(--bg);
-    color:var(--navy);
-    font-family:'Manrope', sans-serif;
-    position:relative;
-    overflow-x:hidden;
-    -webkit-font-smoothing:antialiased;
+    background:var(--bg); color:var(--text); font-family:'Space Mono','Courier New',monospace;
   }
-  ::selection{ background:var(--cyan-bright); color:#fff; }
-  img{max-width:100%; display:block;}
-  a{color:inherit;}
+  #bgCanvas{position:fixed; inset:0; width:100%; height:100%; z-index:-1; display:block;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 32px;}
 
-  /* ---------- dynamic light background ---------- */
-  .bg-fixed{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
-  .bg-fixed .orb{
-    position:absolute; border-radius:50%; filter:blur(70px); opacity:.45;
-    animation:drift 26s ease-in-out infinite;
-  }
-  .orb-1{ width:520px; height:520px; top:-180px; left:-120px; background:radial-gradient(circle, #CFFAFE, transparent 70%); animation-duration:24s; }
-  .orb-2{ width:460px; height:460px; top:220px; right:-160px; background:radial-gradient(circle, #DBEAFE, transparent 70%); animation-duration:30s; animation-delay:-6s; }
-  .orb-3{ width:400px; height:400px; bottom:-140px; left:30%; background:radial-gradient(circle, #FDF4E3, transparent 70%); animation-duration:34s; animation-delay:-12s; }
-  @keyframes drift{
-    0%,100%{ transform:translate(0,0) scale(1); }
-    33%{ transform:translate(40px,-30px) scale(1.06); }
-    66%{ transform:translate(-30px,25px) scale(0.97); }
-  }
-  .bg-grid{
-    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size:48px 48px;
-    mask-image:radial-gradient(ellipse 90% 60% at 50% 0%, #000 0%, transparent 72%);
-  }
+  nav{border-bottom:1px solid var(--border); background:rgba(18,22,28,.85); position:sticky; top:0; backdrop-filter:blur(6px); z-index:20;}
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:68px;}
+  .logo{display:flex; align-items:center; gap:10px; font-family:'Oswald',sans-serif; font-weight:600; letter-spacing:2px;}
+  .logo-box{width:34px; height:34px; border:1px solid var(--cyan); border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--cyan); font-size:13px; box-shadow:0 0 10px rgba(0,217,255,.25) inset;}
+  .navlinks{display:flex; gap:26px;}
+  .navlinks a{display:flex; align-items:center; gap:7px; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); transition:color .15s;}
+  .navlinks a:hover{color:var(--text);}
+  .dot-sm{width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 5px var(--green);}
 
-  .wrap{ position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:0 24px 100px; }
+  header.hero{padding:64px 0 50px;}
+  .hero-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:56px; align-items:start;}
+  .eyebrow{display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:2px; color:var(--green); margin-bottom:20px; text-transform:uppercase;}
+  h1{font-family:'Oswald',sans-serif; font-weight:700; font-size:52px; line-height:1.03; letter-spacing:1px; text-transform:uppercase;}
+  h1 span{color:var(--cyan);}
+  .sub{margin-top:16px; font-size:15px; color:var(--text-dim); max-width:440px; line-height:1.6;}
+  .stat-strip{display:flex; gap:28px; margin-top:30px; flex-wrap:wrap;}
+  .stat b{display:block; font-family:'Oswald',sans-serif; font-size:26px; color:var(--amber);}
+  .stat span{font-size:11px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;}
+  .cta-row{display:flex; gap:14px; margin-top:34px;}
+  .btn{padding:14px 26px; border-radius:30px; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; border:1px solid var(--border); cursor:pointer; transition:.15s;}
+  .btn-primary{background:radial-gradient(circle at 30% 30%, #ffcf6b, var(--amber)); color:#1a1200; border:none; box-shadow:0 0 22px rgba(255,176,32,.35);}
+  .btn-primary:active{transform:scale(.97);}
+  .btn-ghost{color:var(--text); background:var(--panel);}
+  .btn-ghost:hover{border-color:var(--cyan); color:var(--cyan);}
 
-  /* ---------- nav ---------- */
-  .nav{
-    position:sticky; top:0; z-index:20; backdrop-filter:blur(10px);
-    background:rgba(247,249,252,.82); border-bottom:1px solid var(--line);
-  }
-  .nav-inner{
-    max-width:1080px; margin:0 auto; padding:14px 24px; display:flex;
-    align-items:center; justify-content:space-between; gap:16px;
-  }
-  .nav-brand{ display:flex; align-items:center; gap:10px; font-family:'Sora', sans-serif; font-weight:700; font-size:14.5px; }
-  .nav-dot{ width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 3px #16A34A22; }
-  .nav-links{ display:flex; gap:22px; font-size:13px; font-weight:600; color:var(--text-mid); }
-  .nav-links a{ text-decoration:none; padding:6px 2px; border-bottom:2px solid transparent; transition:.2s; }
-  .nav-links a:hover{ color:var(--navy); border-color:var(--cyan-bright); }
-  @media(max-width:720px){ .nav-links{ display:none; } }
+  .panel{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:20px 22px; max-width:420px;}
+  .panel-head{display:flex; justify-content:space-between; align-items:center; font-size:11px; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-bottom:14px;}
+  .led{width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); animation:ledPulse 2.2s ease-in-out infinite;}
+  .led.flicker{background:var(--cyan); box-shadow:0 0 10px var(--cyan);}
+  @keyframes ledPulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .row{display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-top:1px solid var(--border); font-size:13px;}
+  .row:first-of-type{border-top:none;}
+  .row .label{color:var(--text-dim); display:flex; align-items:center; gap:8px;}
+  .row .val{color:var(--text); font-weight:700;}
+  .scope{overflow:hidden; width:100%; height:52px; background:var(--panel-2); border:1px solid var(--border); border-radius:6px; margin-top:16px; position:relative;}
+  .scope-tag{position:absolute; top:6px; left:10px; font-size:9px; letter-spacing:1.5px; color:var(--cyan); z-index:2;}
+  .scope-svg{width:200%; height:100%; display:block;}
+  .scope-track{animation:scopeMove 4s linear infinite;}
+  @keyframes scopeMove{from{transform:translateX(0);}to{transform:translateX(-400px);}}
 
-  /* ---------- hero ---------- */
-  .hero{ padding:64px 0 48px; display:grid; grid-template-columns:auto 1fr; gap:36px; align-items:center; }
-  @media(max-width:640px){ .hero{ grid-template-columns:1fr; text-align:center; justify-items:center; } }
+  section{padding:20px 0 70px;}
+  .section-eyebrow{font-size:11px; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-bottom:6px; display:flex; align-items:center; gap:10px;}
+  .section-title{font-family:'Oswald',sans-serif; font-size:24px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;}
+  .section-sub{font-size:13px; color:var(--text-dim); margin-bottom:28px; max-width:560px; line-height:1.6;}
+  .hint{color:var(--cyan); animation:hintPulse 1.8s ease-in-out infinite;}
+  @keyframes hintPulse{0%,100%{opacity:.45;}50%{opacity:1;}}
 
-  .avatar{
-    width:132px; height:132px; border-radius:28px; flex-shrink:0;
-    background:linear-gradient(150deg, var(--navy) 0%, #1E3A5F 55%, var(--cyan) 130%);
-    display:flex; align-items:center; justify-content:center;
-    font-family:'Sora', sans-serif; font-weight:800; font-size:44px; color:#fff; letter-spacing:.02em;
-    box-shadow:var(--shadow-lg); position:relative;
-  }
-  .avatar::after{
-    content:''; position:absolute; inset:-6px; border-radius:34px; border:1.5px dashed #06B6D466;
-  }
+  /* career map */
+  .map-wrap{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:38px 34px 32px;}
+  .line-track{position:relative; height:2px; background:var(--border); margin:0 26px; border-radius:2px;}
+  .line-fill{position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(to right, #8A95A3, #B98CFF 55%, #FF8A3D); border-radius:2px;}
+  .train{position:absolute; top:-3px; width:14px; height:8px; border-radius:4px; background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:trainMove 7s linear infinite alternate;}
+  @keyframes trainMove{from{left:0%;}to{left:calc(100% - 14px);}}
+  .stations{display:flex; justify-content:space-between; margin-top:-8px; position:relative;}
+  .station{background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:10px; color:inherit; padding:0; width:130px;}
+  .station .mark{width:15px; height:15px; border-radius:50%; background:var(--panel); border:3px solid var(--border); transition:.2s;}
+  .station.active .mark{width:19px; height:19px; box-shadow:0 0 0 5px rgba(255,255,255,.06);}
+  .station .lbl{font-size:11px; color:var(--text-dim); text-align:center; line-height:1.45;}
+  .station .lbl b{display:block; color:var(--text); font-size:12px; margin-bottom:2px;}
+  .station.active .lbl b{color:var(--cyan);}
+  .current-badge{display:inline-block; font-size:9px; letter-spacing:1px; color:var(--green); border:1px solid var(--green); border-radius:10px; padding:2px 8px;}
 
-  .eyebrow{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.18em;
-    color:var(--cyan); text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:14px;
-  }
-  .eyebrow::before{ content:''; width:24px; height:2px; background:var(--cyan-bright); display:inline-block; border-radius:2px; }
-  @media(max-width:640px){ .eyebrow{ justify-content:center; } }
+  .job-detail{margin-top:32px; padding-top:26px; border-top:1px solid var(--border);}
+  .job-detail .role{font-family:'Oswald',sans-serif; font-size:22px; font-weight:600; margin:8px 0 2px; letter-spacing:.5px;}
+  .job-detail .co{font-size:13px; color:var(--cyan); margin-bottom:14px;}
+  .job-detail ul{list-style:none;}
+  .job-detail li{font-size:13px; color:var(--text-dim); padding:6px 0 6px 18px; position:relative; line-height:1.6;}
+  .job-detail li::before{content:'▸'; position:absolute; left:0; color:var(--cyan);}
+  .ach-title{font-size:11px; letter-spacing:1.5px; color:var(--amber); text-transform:uppercase; margin-top:16px;}
+  .job-detail li.ach::before{content:'★'; color:var(--amber);}
 
-  h1.name{
-    font-family:'Sora', sans-serif; font-weight:800; letter-spacing:-.02em;
-    font-size:clamp(32px,5.4vw,50px); line-height:1.05; color:var(--navy);
-  }
-  .role-line{
-    margin-top:12px; font-size:15px; color:var(--text-mid); display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center;
-  }
-  @media(max-width:640px){ .role-line{ justify-content:center; } }
-  .role-line b{ color:var(--navy-soft); font-weight:700; }
-  .chip{
-    border:1px solid var(--line); border-radius:20px; padding:4px 12px;
-    font-size:11.5px; font-weight:700; color:var(--cyan); background:var(--cyan-tint);
-  }
-  .contact-row{
-    margin-top:20px; display:flex; flex-wrap:wrap; gap:9px 10px;
-  }
-  @media(max-width:640px){ .contact-row{ justify-content:center; } }
-  .contact-row a, .contact-row span{
-    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600;
-    color:var(--navy-soft); text-decoration:none; background:var(--panel); border:1px solid var(--line);
-    border-radius:9px; padding:7px 12px; box-shadow:var(--shadow-sm); transition:.2s;
-  }
-  .contact-row a:hover{ border-color:var(--cyan-bright); color:var(--cyan); transform:translateY(-1px); }
+  /* competencies */
+  .diag-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; flex-wrap:wrap; gap:12px;}
+  .rerun-btn{padding:9px 18px; border-radius:20px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; background:var(--panel); border:1px solid var(--border); color:var(--text-dim); cursor:pointer;}
+  .rerun-btn:hover{color:var(--cyan); border-color:var(--cyan);}
+  .toggle-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:12px;}
+  .skill-toggle{display:flex; align-items:center; gap:12px; padding:13px 16px; background:var(--panel); border:1px solid var(--border); border-radius:8px; font-size:13px;}
+  .switch{width:34px; height:18px; border-radius:9px; background:var(--panel-2); position:relative; flex-shrink:0; border:1px solid var(--border); transition:.2s;}
+  .switch.on{background:rgba(61,220,132,.15); border-color:var(--green);}
+  .switch .thumb{width:12px; height:12px; border-radius:50%; background:var(--text-dim); position:absolute; top:2px; left:2px; transition:.2s;}
+  .switch.on .thumb{left:18px; background:var(--green); box-shadow:0 0 8px var(--green);}
+  .lvl{font-size:9px; letter-spacing:1px; padding:2px 7px; border-radius:8px; margin-left:auto; white-space:nowrap;}
+  .lvl.expert{color:var(--amber); border:1px solid var(--amber);}
+  .lvl.advanced{color:var(--cyan); border:1px solid var(--cyan);}
+  .lvl.proficient{color:var(--text-dim); border:1px solid var(--border);}
 
-  .credential-strip{
-    margin-top:26px; padding:14px 18px; border:1px solid var(--line); border-radius:12px;
-    background:linear-gradient(90deg, var(--cyan-tint), var(--panel) 65%);
-    display:flex; flex-wrap:wrap; gap:8px 26px; font-size:12.5px; color:var(--text-mid); font-weight:600;
-  }
-  @media(max-width:640px){ .credential-strip{ justify-content:center; } }
-  .credential-strip b{ color:var(--navy); }
+  /* CRS game */
+  .game-panel{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:30px 32px; position:relative; overflow:hidden;}
+  .check-row{display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-top:1px solid var(--border); gap:16px;}
+  .check-row:first-of-type{border-top:none;}
+  .ci-label{font-size:13px;}
+  .ci-std{font-size:11px; color:var(--text-dim); margin-top:3px;}
+  .insp-btn{padding:8px 16px; font-size:11px; letter-spacing:1px; text-transform:uppercase; border:1px solid var(--border); background:var(--panel-2); color:var(--text); border-radius:20px; cursor:pointer; white-space:nowrap; min-width:104px;}
+  .insp-btn:hover:not(:disabled){border-color:var(--cyan); color:var(--cyan);}
+  .insp-btn:disabled{opacity:.7; cursor:default;}
+  .check-row.complete .insp-btn{border-color:var(--green); color:var(--green);}
+  .stamp-overlay{position:absolute; inset:0; background:rgba(18,22,28,.92); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s;}
+  .stamp-overlay.show{opacity:1; pointer-events:auto;}
+  .stamp{border:4px solid var(--green); color:var(--green); font-family:'Oswald',sans-serif; font-weight:700; font-size:24px; letter-spacing:3px; padding:18px 32px; transform:rotate(-8deg) scale(.75); text-transform:uppercase; text-align:center; transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
+  .stamp-overlay.show .stamp{transform:rotate(-8deg) scale(1);}
+  .stamp small{display:block; font-family:'Space Mono',monospace; font-weight:400; font-size:11px; letter-spacing:1px; margin-top:8px; color:var(--text-dim);}
+  .reset-link{position:absolute; top:18px; right:20px; font-size:11px; color:var(--text-dim); text-decoration:underline; cursor:pointer; background:none; border:none;}
 
-  /* ---------- section shell ---------- */
-  section{ padding:52px 0 6px; position:relative; }
-  .sec-head{ display:flex; align-items:baseline; gap:12px; margin-bottom:26px; }
-  .sec-num{ font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--cyan); font-weight:600; }
-  .sec-title{
-    font-family:'Sora', sans-serif; font-weight:700; letter-spacing:-.01em; font-size:22px; color:var(--navy);
-  }
-  .sec-rule{ flex:1; height:1px; background:linear-gradient(90deg, var(--line), transparent); }
+  footer{border-top:1px solid var(--border); padding:26px 0; text-align:center;}
+  .contact-row{display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; font-size:12px;}
+  .contact-row a{color:var(--text-dim);}
+  .contact-row a:hover{color:var(--cyan);}
+  footer .fine{font-size:11px; color:var(--text-dim); letter-spacing:1px;}
 
-  /* ---------- summary ---------- */
-  .summary-panel{
-    border:1px solid var(--line); background:var(--panel); border-radius:var(--radius);
-    padding:26px 28px; font-size:15.5px; line-height:1.75; color:var(--text-mid); box-shadow:var(--shadow-sm);
-    border-left:3px solid var(--cyan-bright);
-  }
-  .summary-panel b{ color:var(--navy); }
-
-  /* ---------- competencies: animated skill bars ---------- */
-  .skills-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px 32px; }
-  @media(max-width:720px){ .skills-grid{ grid-template-columns:1fr; } }
-  .skill-row{ margin-bottom:4px; }
-  .skill-top{ display:flex; justify-content:space-between; font-size:13px; font-weight:600; color:var(--navy-soft); margin-bottom:7px; }
-  .skill-top span.lvl{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--cyan); font-weight:600; }
-  .skill-track{ height:8px; border-radius:6px; background:var(--bg-soft); overflow:hidden; border:1px solid var(--line); }
-  .skill-fill{
-    height:100%; border-radius:6px; width:0%;
-    background:linear-gradient(90deg, var(--cyan) 0%, var(--cyan-bright) 100%);
-    transition:width 1.1s cubic-bezier(.22,.9,.3,1);
-  }
-  .skill-note{ margin-top:16px; font-size:11.5px; color:var(--text-low); }
-
-  .tag-cloud{ display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
-  .tag{
-    font-family:'JetBrains Mono', monospace; font-size:11.5px; font-weight:500; color:var(--navy-soft);
-    border:1px solid var(--line); border-radius:20px; padding:6px 13px; background:var(--panel); box-shadow:var(--shadow-sm);
-  }
-
-  /* ---------- experience timeline ---------- */
-  .line-track{ position:relative; padding-left:34px; }
-  .line-track::before{
-    content:''; position:absolute; left:9px; top:6px; bottom:6px; width:2px;
-    background:linear-gradient(var(--cyan-bright) 0%, var(--line) 90%);
-  }
-  .station{ position:relative; padding-bottom:44px; }
-  .station:last-child{ padding-bottom:0; }
-  .station-dot{
-    position:absolute; left:-34px; top:4px; width:18px; height:18px; border-radius:50%;
-    background:var(--panel); border:2px solid var(--cyan-bright); display:flex; align-items:center; justify-content:center;
-    box-shadow:0 0 0 4px var(--bg);
-  }
-  .station-dot::after{ content:''; width:6px; height:6px; border-radius:50%; background:var(--cyan-bright); }
-  .station.past .station-dot{ border-color:var(--text-low); }
-  .station.past .station-dot::after{ background:var(--text-low); }
-
-  .exp-card{
-    border:1px solid var(--line); background:var(--panel); border-radius:var(--radius);
-    padding:20px 22px; box-shadow:var(--shadow-sm); transition:box-shadow .2s, transform .2s;
-  }
-  .exp-card:hover{ box-shadow:var(--shadow-md); transform:translateY(-2px); }
-  .role-title{ font-family:'Sora', sans-serif; font-weight:700; font-size:17.5px; color:var(--navy); }
-  .role-meta{
-    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--cyan);
-    margin-top:5px; text-transform:uppercase; letter-spacing:.04em; font-weight:600;
-  }
-  .role-org{ font-size:13.5px; color:var(--text-mid); margin-top:3px; font-weight:600; }
-  ul.duties{ margin:14px 0 0 0; list-style:none; }
-  ul.duties li{
-    position:relative; padding-left:17px; margin-bottom:8px; font-size:13.8px; color:var(--text-mid); line-height:1.6;
-  }
-  ul.duties li::before{ content:'▸'; position:absolute; left:0; color:var(--cyan-bright); font-size:12px; }
-  .achieve-box{
-    margin-top:14px; border-left:3px solid var(--amber); padding:11px 14px;
-    background:var(--amber-tint); border-radius:0 8px 8px 0;
-  }
-  .achieve-label{
-    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.1em;
-    color:var(--amber); text-transform:uppercase; margin-bottom:6px; font-weight:700;
-  }
-  .achieve-box ul{ list-style:none; }
-  .achieve-box li{ font-size:13.3px; color:var(--navy-soft); padding-left:15px; position:relative; margin-bottom:5px; line-height:1.5; }
-  .achieve-box li::before{ content:'★'; position:absolute; left:0; color:var(--amber); font-size:10px; top:3px; }
-
-  .portfolio-list{ margin-top:12px; display:grid; gap:6px; }
-  .portfolio-list li{ list-style:none; font-size:13px; color:var(--text-mid); padding-left:16px; position:relative; }
-  .portfolio-list li::before{ content:'—'; position:absolute; left:0; color:var(--text-low); }
-
-  /* ---------- education / awards / certs cards ---------- */
-  .cards2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-  @media(max-width:720px){ .cards2{ grid-template-columns:1fr; } }
-  .card{
-    border:1px solid var(--line); background:var(--panel); border-radius:var(--radius);
-    padding:18px 20px; box-shadow:var(--shadow-sm); transition:box-shadow .2s, transform .2s;
-  }
-  .card:hover{ box-shadow:var(--shadow-md); transform:translateY(-2px); }
-  .card h4{ font-family:'Sora', sans-serif; font-size:16px; font-weight:700; color:var(--navy); }
-  .card .yr{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--cyan); margin-top:4px; font-weight:600; }
-  .card p{ font-size:13px; color:var(--text-mid); margin-top:7px; line-height:1.5; }
-
-  .award-item{ display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
-  .award-item:last-child{ border-bottom:none; }
-  .award-icon{
-    width:32px; height:32px; border-radius:9px; flex-shrink:0; background:var(--amber-tint);
-    color:var(--amber); font-size:15px; display:flex; align-items:center; justify-content:center;
-  }
-  .award-item b{ color:var(--navy); font-size:14px; }
-  .award-item p{ font-size:13px; color:var(--text-mid); margin-top:3px; line-height:1.5; }
-
-  /* ---------- certifications ---------- */
-  .cert-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
-  @media(max-width:720px){ .cert-grid{ grid-template-columns:1fr; } }
-  .cert-card{
-    display:flex; gap:14px; align-items:flex-start; border:1px solid var(--line); background:var(--panel);
-    border-radius:var(--radius); padding:16px 18px; box-shadow:var(--shadow-sm); transition:.2s;
-  }
-  .cert-card:hover{ box-shadow:var(--shadow-md); transform:translateY(-2px); border-color:var(--cyan-bright); }
-  .cert-badge{
-    width:38px; height:38px; border-radius:10px; flex-shrink:0;
-    background:linear-gradient(150deg, var(--navy), var(--cyan)); color:#fff;
-    display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; font-family:'Sora',sans-serif;
-  }
-  .cert-card b{ font-size:13.8px; color:var(--navy); display:block; line-height:1.35; }
-  .cert-card span{ font-size:12px; color:var(--text-low); display:block; margin-top:4px; }
-
-  /* ---------- standards ---------- */
-  .standards-block{ margin-bottom:16px; }
-  .standards-block .label{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--cyan); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; font-weight:700; }
-  .standards-block .codes{ font-size:13px; color:var(--text-mid); line-height:1.7; }
-
-  /* ---------- projects with links ---------- */
-  .proj-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-  @media(max-width:720px){ .proj-grid{ grid-template-columns:1fr; } }
-  .proj-item{
-    border:1px solid var(--line); background:var(--panel); border-radius:var(--radius);
-    padding:18px 20px; box-shadow:var(--shadow-sm); transition:.2s; display:flex; flex-direction:column; gap:10px;
-  }
-  .proj-item:hover{ box-shadow:var(--shadow-md); transform:translateY(-2px); border-color:var(--cyan-bright); }
-  .proj-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .proj-item b{ color:var(--navy); font-size:14.5px; font-family:'Sora', sans-serif; }
-  .proj-item p{ font-size:13.3px; color:var(--text-mid); line-height:1.55; }
-  .proj-link{
-    display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--cyan);
-    text-decoration:none; border:1px solid var(--cyan-tint); background:var(--cyan-tint); border-radius:7px; padding:5px 10px;
-    width:fit-content; transition:.2s;
-  }
-  .proj-link:hover{ background:var(--cyan); color:#fff; }
-  .proj-tags{ display:flex; flex-wrap:wrap; gap:6px; }
-  .proj-tags span{ font-size:10.5px; font-weight:600; color:var(--text-low); background:var(--bg-soft); border-radius:6px; padding:3px 8px; font-family:'JetBrains Mono', monospace; }
-
-  footer{
-    margin-top:64px; padding:24px 0; border-top:1px solid var(--line);
-    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
-    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-low);
-  }
-
-  /* reveal-on-scroll */
-  .reveal{ opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease; }
-  .reveal.in{ opacity:1; transform:translateY(0); }
-
-  @media (prefers-reduced-motion: reduce){
-    html{ scroll-behavior:auto; }
-    * { animation:none !important; transition:none !important; }
-    .reveal{ opacity:1; transform:none; }
+  @media(max-width:820px){
+    .hero-grid{grid-template-columns:1fr;}
+    h1{font-size:38px;}
+    .navlinks{display:none;}
+    .stations{flex-wrap:wrap; gap:20px;}
+    .line-track{display:none;}
+    .station{width:auto;}
   }
 </style>
 </head>
 <body>
 
-<div class="bg-fixed">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-</div>
-<div class="bg-grid"></div>
+<canvas id="bgCanvas"></canvas>
 
-<nav class="nav">
-  <div class="nav-inner">
-    <div class="nav-brand"><span class="nav-dot"></span>Kaustav Nandy</div>
-    <div class="nav-links">
-      <a href="#summary">About</a>
-      <a href="#competencies">Skills</a>
-      <a href="#experience">Experience</a>
-      <a href="#projects">Projects</a>
-      <a href="#certifications">Certificates</a>
-      <a href="#education">Education</a>
+<nav>
+  <div class="wrap">
+    <div class="logo"><div class="logo-box">KN</div>KAUSTAV&nbsp;NANDY</div>
+    <div class="navlinks">
+      <a href="#map"><span class="dot-sm"></span>Career map</a>
+      <a href="#systems"><span class="dot-sm"></span>Systems</a>
+      <a href="#inspection"><span class="dot-sm"></span>Inspection</a>
+      <a href="#"><span class="dot-sm"></span>Contact</a>
     </div>
   </div>
 </nav>
 
-<div class="wrap">
-
-  <div class="hero">
-    <div class="avatar">KN</div>
+<header class="hero">
+  <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow">Electrical Expert · E&amp;M Systems</div>
-      <h1 class="name">Kaustav Nandy</h1>
-      <div class="role-line">
-        <span class="chip">8.5+ YRS</span>
-        <span class="chip">METRO RAIL</span>
-        <span class="chip">CRS/CMRS × 6+</span>
-        <b>Design Review · Commissioning · E&amp;M Infrastructure</b>
+      <div class="eyebrow"><span class="led"></span> system status: online</div>
+      <h1>Electrical<br>Expert <span>//</span><br>Metro Rail</h1>
+      <p class="sub">8.5+ years engineering the E&amp;M backbone of mission-critical metro infrastructure — panels, power, fire, HVAC, and the paperwork that gets it all past CRS.</p>
+      <div class="stat-strip">
+        <div class="stat"><b class="countup" data-target="8.5" data-decimal="1" data-suffix="+">0</b><span>Years</span></div>
+        <div class="stat"><b class="countup" data-target="6" data-pad="2" data-suffix="+">00</b><span>CRS/CMRS</span></div>
+        <div class="stat"><b class="countup" data-target="3" data-pad="2">00</b><span>Metro lines</span></div>
+        <div class="stat"><b id="uptime">00:00:00</b><span>Session uptime</span></div>
       </div>
-
-      <div class="contact-row">
-        <a href="tel:+918017529272">📞 +91-8017529272</a>
-        <a href="mailto:Kaustavnandy017@gmail.com">✉️ Kaustavnandy017@gmail.com</a>
-        <a href="http://www.linkedin.com/in/kaustav-nandy17" target="_blank" rel="noopener">in linkedin.com/in/kaustav-nandy17</a>
-        <span>📍 Kolkata, India</span>
+      <div class="cta-row">
+        <button class="btn btn-primary" onclick="document.getElementById('map').scrollIntoView({behavior:'smooth'})">Explore career map</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('inspection').scrollIntoView({behavior:'smooth'})">Try the CRS game</button>
       </div>
+    </div>
 
-      <div class="credential-strip">
-        <span><b>M.Tech</b> · IIT (ISM) Dhanbad</span>
-        <span><b>IEEE Green Technology Award</b> · 2017</span>
-        <span><b>ISLE Best Technical Paper Award</b> · 2018</span>
+    <div class="panel">
+      <div class="panel-head">Live readout <span class="led"></span></div>
+      <div class="row"><span class="label"><span class="dot-sm"></span>Bus voltage</span><span class="val">415V</span></div>
+      <div class="row"><span class="label"><span class="dot-sm"></span>Current role</span><span class="val">HSRC / RVNL</span></div>
+      <div class="row"><span class="label"><span class="dot-sm"></span>Active corridor</span><span class="val">Line 6 · Line 3</span></div>
+      <div class="row"><span class="label"><span class="dot-sm"></span>Stations covered</span><span class="val">31+</span></div>
+      <div class="scope">
+        <span class="scope-tag">LIVE — CH.1</span>
+        <svg viewBox="0 0 800 60" preserveAspectRatio="none" class="scope-svg">
+          <g class="scope-track">
+            <path d="M0,30 Q10,4 20,30 T40,30 T60,30 T80,8 T100,30 T120,52 T140,30 T160,30 T180,14 T200,30 T220,30 T240,46 T260,30 T280,8 T300,30 T320,30 T340,18 T360,30 T380,30 T400,30" fill="none" stroke="#00D9FF" stroke-width="2"/>
+            <path d="M400,30 Q410,4 420,30 T440,30 T460,30 T480,8 T500,30 T520,52 T540,30 T560,30 T580,14 T600,30 T620,30 T640,46 T660,30 T680,8 T700,30 T720,30 T740,18 T760,30 T780,30 T800,30" fill="none" stroke="#00D9FF" stroke-width="2"/>
+          </g>
+        </svg>
       </div>
     </div>
   </div>
+</header>
 
-  <section id="summary" class="reveal">
-    <div class="sec-head"><span class="sec-num">01</span><span class="sec-title">Professional Summary</span><span class="sec-rule"></span></div>
-    <div class="summary-panel">
-      Electrical Expert (E&amp;M), Metro Rail with <b>8.5+ years</b> of experience delivering Electrical &amp; Mechanical (E&amp;M) systems for Metro rail and mission-critical infrastructure projects. Proven expertise in design review, commissioning, <b>6+ CRS/CMRS approvals</b>, electrical distribution, UPS/DC systems, HVAC, fire protection, grounding, and multidisciplinary project coordination. Experienced in managing contractors, reviewing engineering deliverables, and ensuring compliance with <b>IEC, IS, NFPA, NBC, RDSO</b> standards and contract requirements.
+<section id="map">
+  <div class="wrap">
+    <div class="section-eyebrow">// interactive <span class="hint">▸ click a station to explore</span></div>
+    <div class="section-title">Career line map</div>
+    <p class="section-sub">Four years on the Depot Line before joining live revenue service on Kolkata Metro's Purple and Orange corridors. Click any station for the full stop-by-stop detail.</p>
+
+    <div class="map-wrap">
+      <div class="line-track">
+        <div class="line-fill"></div>
+        <div class="train"></div>
+      </div>
+      <div class="stations">
+        <button class="station" data-id="0"><span class="mark" style="border-color:#8A95A3"></span><span class="lbl"><b>AB Soft Tech</b>Oct 2017 – Jun 2018</span></button>
+        <button class="station" data-id="1"><span class="mark" style="border-color:#8A95A3"></span><span class="lbl"><b>PRYME Technologies</b>Jul 2018 – Nov 2021</span></button>
+        <button class="station" data-id="2"><span class="mark" style="border-color:#B98CFF"></span><span class="lbl"><b>Voyants / RVNL PMC</b>Nov 2021 – Feb 2025</span></button>
+        <button class="station" data-id="3"><span class="mark" style="border-color:#FF8A3D"></span><span class="lbl"><b>HSRC Infra / RVNL</b>Mar 2025 – Present</span></button>
+      </div>
+
+      <div class="job-detail" id="jobDetail"></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="competencies" class="reveal">
-    <div class="sec-head"><span class="sec-num">02</span><span class="sec-title">Core Competencies</span><span class="sec-rule"></span></div>
-    <div class="skills-grid">
+<section id="systems">
+  <div class="wrap">
+    <div class="diag-head">
       <div>
-        <div class="skill-row">
-          <div class="skill-top"><span>Metro E&amp;M Systems;</span><span class="lvl">EXPERT</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="96"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-top"><span>Electrical Panel Design &amp; Distribution</span><span class="lvl">EXPERT</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="92"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-top"><span>Fire Detection, Suppression &amp; Hydrant</span><span class="lvl">ADVANCED</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="88"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-top"><span>HVAC System</span><span class="lvl">ADVANCED</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="85"></div></div>
-        </div>
+        <div class="section-eyebrow">// self-assessed <span class="hint">▸ watch the panel power up</span></div>
+        <div class="section-title">Core systems — all online</div>
       </div>
-      <div>
-        <div class="skill-row">
-          <div class="skill-top"><span>UPS / DC Power &amp; Battery Systems</span><span class="lvl">ADVANCED</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="87"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-top"><span>BOQ, Tendering &amp; Analysis</span><span class="lvl">ADVANCED</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="90"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-top"><span>Multidisciplinary Coordination</span><span class="lvl">EXPERT</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="93"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-top"><span>AutoCAD · MATLAB · DIALux · Primavera</span><span class="lvl">PROFICIENT</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="78"></div></div>
-        </div>
+      <button class="rerun-btn" id="rerunBtn">↻ Re-run diagnostic</button>
+    </div>
+    <div class="toggle-grid">
+      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>Metro E&amp;M systems<span class="lvl expert">Expert</span></div>
+      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>Panel design &amp; distribution<span class="lvl expert">Expert</span></div>
+      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>Multidisciplinary coordination<span class="lvl expert">Expert</span></div>
+      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>Fire, suppression &amp; hydrant<span class="lvl advanced">Advanced</span></div>
+      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>HVAC systems<span class="lvl advanced">Advanced</span></div>
+      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>UPS / DC power &amp; battery<span class="lvl advanced">Advanced</span></div>
+      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>BOQ, tendering &amp; analysis<span class="lvl advanced">Advanced</span></div>
+      <div class="skill-toggle"><span class="switch"><span class="thumb"></span></span>AutoCAD · MATLAB · Primavera<span class="lvl proficient">Proficient</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="inspection">
+  <div class="wrap">
+    <div class="section-eyebrow">// small game <span class="hint">▸ click inspect on each item</span></div>
+    <div class="section-title">Run a CRS inspection</div>
+    <p class="section-sub">A quick, simplified look at what actually gets checked before a metro line clears CRS/CMRS and enters revenue service. Clear all five to get your approval stamp.</p>
+
+    <div class="game-panel">
+      <button class="reset-link" id="resetInsp">Reset</button>
+
+      <div class="check-row">
+        <div><div class="ci-label">LV panels &amp; switchgear</div><div class="ci-std">IEC 61439 · IS 8623</div></div>
+        <button class="insp-btn">Inspect ▸</button>
+      </div>
+      <div class="check-row">
+        <div><div class="ci-label">Fire detection &amp; suppression</div><div class="ci-std">NFPA 72 · NFPA 130</div></div>
+        <button class="insp-btn">Inspect ▸</button>
+      </div>
+      <div class="check-row">
+        <div><div class="ci-label">Grounding &amp; earthing grid</div><div class="ci-std">IS 3043 · IEEE 80</div></div>
+        <button class="insp-btn">Inspect ▸</button>
+      </div>
+      <div class="check-row">
+        <div><div class="ci-label">UPS &amp; battery systems</div><div class="ci-std">IEC 62040 · EN 50171</div></div>
+        <button class="insp-btn">Inspect ▸</button>
+      </div>
+      <div class="check-row">
+        <div><div class="ci-label">Documentation &amp; BOQ compliance</div><div class="ci-std">RDSO / SPN / 198</div></div>
+        <button class="insp-btn">Inspect ▸</button>
+      </div>
+
+      <div class="stamp-overlay" id="stampOverlay">
+        <div class="stamp">Approved ✓<small>Kaustav has secured 6+ of these, for real.</small></div>
       </div>
     </div>
-    <div class="skill-note">Proficiency levels are self-assessed estimates based on years of applied experience.</div>
+  </div>
+</section>
 
-    <div class="tag-cloud">
-      <span class="tag">LiFePO4 Battery Architecture</span>
-      <span class="tag">Earthmat / Grounding Grid (IEEE 80)</span>
-      <span class="tag">Building Management System (BMS)</span>
-      <span class="tag">AV System Design &amp; Commissioning</span>
-      <span class="tag">Operations Control Centre, Metro</span>
-      <span class="tag">Data Centre, Metro</span>
-      <span class="tag">Protection Coordination &amp; Cable Sizing</span>
-      <span class="tag">PLC Programming &amp; Microcontrollers</span>
-      <span class="tag">RDSO / IS / IEC Compliance</span>
-      <span class="tag">FAT, Testing &amp; Commissioning</span>
-      <span class="tag">QA / QC</span>
-    </div>
-  </section>
-
-  <section id="experience" class="reveal">
-    <div class="sec-head"><span class="sec-num">03</span><span class="sec-title">Professional Experience</span><span class="sec-rule"></span></div>
-
-    <div class="line-track">
-
-      <div class="station">
-        <div class="station-dot"></div>
-        <div class="exp-card">
-          <div class="role-title">Electrical Expert (E&amp;M), Metro Rail</div>
-          <div class="role-meta">March 2025 — Present</div>
-          <div class="role-org">HSRC Infra Services Limited (PMC of RVNL) — via Sybex Support Services Pvt. Ltd. · Kolkata, India</div>
-          <ul class="duties">
-            <li>Lead PMC oversight of E&amp;M (MEP) execution across the Airport–New Garia Metro Corridor (Line 6) including Depot, 23 elevated stations, 1 underground station, and Mominpur Station (Line 3), coordinating multiple concurrent contractor packages across active construction zones.</li>
-            <li>Approve design submissions for LV electrical panels, HVAC, fire detection &amp; alarm, fire suppression, and hydrant systems, ensuring compliance with IS, IEC, NFPA, NBC 2016, and RDSO specifications.</li>
-            <li>Prepare and scrutinise tender documents, BOQs, and rate analysis for E&amp;M packages, balancing competitive pricing with technical accuracy.</li>
-            <li>Interface with contractors, WBSEDCL/CESC, State Government, and Civil/S&amp;T teams; conduct site quality audits and pre-commissioning checks ahead of CRS/CMRS inspections.</li>
-          </ul>
-          <div class="achieve-box">
-            <div class="achieve-label">Key Achievement</div>
-            <ul>
-              <li>Secured CRS inspection approval for commissioning the Communications-Based Train Control (CBTC) system on the Joka–Majherhat section (Line 3).</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="station past">
-        <div class="station-dot"></div>
-        <div class="exp-card">
-          <div class="role-title">Electrical Expert (E&amp;M), Metro Rail</div>
-          <div class="role-meta">November 2021 — February 2025</div>
-          <div class="role-org">Voyants Solutions Pvt. Ltd. — RVNL PMC · Kolkata, India</div>
-          <ul class="duties">
-            <li>Supervised end-to-end E&amp;M (MEP) execution for the Airport–New Garia (Line 6) and Joka to Majherhat (Line 3) including Depot &amp; 07 elevated stations, managing contractor performance against contractual milestones and quality benchmarks.</li>
-            <li>Designed and verified LV panel boards, HVAC plant rooms, fire detection &amp; alarm, fire suppression, and hydrant infrastructure for multiple metro stations.</li>
-            <li>Prepared BOQs, cost estimates, and tender packages; coordinated multi-disciplinary interfaces across Civil, S&amp;T, HVAC, and Electrical sub-contractors for clash-free execution.</li>
-          </ul>
-          <div class="achieve-box">
-            <div class="achieve-label">Key Achievements</div>
-            <ul>
-              <li>Commissioned the Operational Control Centre (OCC) / Data Centre serving both Line 3 and Line 6 — a mission-critical facility for the entire corridor.</li>
-              <li>Obtained CRS approval for the Joka–Majherhat section (Line 3), delivering the first phase of the Purple Line to revenue service.</li>
-              <li>Secured CRS clearance for Kavi Subhash–Hemanta Mukhopadhyay (ANS-1) and Hemanta Mukhopadhyay–Beliaghata (ANS-2) Metro Stations, Line 6.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="station past">
-        <div class="station-dot"></div>
-        <div class="exp-card">
-          <div class="role-title">Building Automation &amp; AV Engineer</div>
-          <div class="role-meta">July 2018 — November 2021</div>
-          <div class="role-org">PRYME Technologies · Kolkata, India</div>
-          <ul class="duties">
-            <li>Designed power distribution schematics and signal routing layouts for building automation, intelligent lighting, and AV systems across premium commercial and residential developments.</li>
-            <li>Programmed and commissioned KNX control systems and DALI/DMX lighting automation; supervised installation teams and resolved commissioning-stage issues.</li>
-            <li>Calibrated AV devices, video matrices, and DSP processors; trained newly recruited engineers on BMS programming logic and system diagnostics.</li>
-          </ul>
-          <ul class="portfolio-list">
-            <li>The 42, Kolkata (India's tallest residential tower at delivery) — Intelligent Lighting Automation System</li>
-            <li>U.S. Consulate, Kolkata — Secure Lighting Automation System (high-security specification)</li>
-            <li>The Atmosphere &amp; The Urbana, Kolkata — Integrated AV and Lighting Control Systems</li>
-            <li>Merlin 5th Avenue &amp; Kailash Hospital Bungalow — Audio Distribution and Lighting/AV Systems</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="station past">
-        <div class="station-dot"></div>
-        <div class="exp-card">
-          <div class="role-title">Robotics Testing Engineer</div>
-          <div class="role-meta">October 2017 — June 2018</div>
-          <div class="role-org">AB Soft Tech · Kolkata, India</div>
-          <ul class="duties">
-            <li>Designed, assembled, and validated autonomous line-following robots for industrial material-handling applications, using microcontrollers.</li>
-          </ul>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <section id="projects" class="reveal">
-    <div class="sec-head"><span class="sec-num">04</span><span class="sec-title">Technical Projects</span><span class="sec-rule"></span></div>
-    <div class="proj-grid">
-      <div class="proj-item">
-        <div class="proj-top"><b>Electrical Asset Management System</b></div>
-        <p>Developed a centralized data management and service record system for electrical assets under the Kolkata Metro Line 6 corridor.</p>
-        <div class="proj-tags"><span>Asset Mgmt</span><span>Metro Line 6</span></div>
-        <a class="proj-link" href="https://script.google.com/macros/s/AKfycbxu-85N8l9rOQvZSiJFiAWNAp3UaIXoSOVr9h05RPmkGGaiwuY7lCkrpwJ6ZSV3faRK/exec" target="_blank" rel="noopener">View ↗</a>
-      </div>
-      <div class="proj-item">
-        <div class="proj-top"><b>Third Rail Alignment Analysis</b></div>
-        <p>Developed a Python-based video analytics tool for third rail alignment assessment, calibration, and inspection.</p>
-        <div class="proj-tags"><span>Python</span><span>Video Analytics</span></div>
-        <a class="proj-link" href="#" onclick="return false;">Add project link ↗</a>
-      </div>
-      <div class="proj-item">
-        <div class="proj-top"><b>Power Consumption Optimisation (M.Tech)</b></div>
-        <p>Modelled and simulated traction power consumption to optimise energy utilisation in Domestic electrical systems.</p>
-        <div class="proj-tags"><span>MATLAB</span><span>Electric Power</span></div>
-        <a class="proj-link" href="#" onclick="return false;">Add project link ↗</a>
-      </div>
-      <div class="proj-item">
-        <div class="proj-top"><b>THD Analysis in LED Driver Circuits (B.Tech)</b></div>
-        <p>Analysed and mitigated Total Harmonic Distortion (THD) in LED driver circuits in accordance with IEEE 519.</p>
-        <div class="proj-tags"><span>IEEE 519</span><span>Power Quality</span></div>
-        <a class="proj-link" href="#" onclick="return false;">Add project link ↗</a>
-      </div>
-      <div class="proj-item">
-        <div class="proj-top"><b>Solar Grid Synchronisation System</b></div>
-        <p>Designed and analysed a photovoltaic grid-interfacing system, focusing on inverter control strategies and grid stability.</p>
-        <div class="proj-tags"><span>Solar PV</span><span>Grid Sync</span></div>
-        <a class="proj-link" href="#" onclick="return false;">Add project link ↗</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="certifications" class="reveal">
-    <div class="sec-head"><span class="sec-num">05</span><span class="sec-title">Certifications</span><span class="sec-rule"></span></div>
-    <div class="cert-grid">
-      <div class="cert-card">
-        <div class="cert-badge">PM</div>
-        <div><b>Google Project Management</b><span>Professional Certificate</span></div>
-        <a class="proj-link" href="https://www.coursera.org/account/accomplishments/professional-cert/QOCVD2H9YVPT" target="_blank" rel="noopener">View ↗</a>
-      </div>
-      <div class="cert-card">
-        <div class="cert-badge">FI</div>
-        <div><b>Risk Management Under FIDIC Contracts</b><span>Contract &amp; Risk Management</span></div>
-         <a class="proj-link" href="https://hyperstack.id/credential/49468031-e07e-43de-9e6d-65710239050d" target="_blank" rel="noopener">View ↗</a>
-      </div>
-      <div class="cert-card">
-        <div class="cert-badge">DC</div>
-        <div><b>Data Center Efficiency</b><span>Reducing Electrical Power Consumption</span></div>
-      </div>
-      <div class="cert-card">
-        <div class="cert-badge">FS</div>
-        <div><b>Fire Safety Management (FSM)</b><span>Fire &amp; Life Safety Compliance</span></div>
-      <a class="proj-link" href="https://credentials.itcilo.org/0f2b6fcd-5280-42e1-b771-d9d0def313b5#acc.30JimNqx" target="_blank" rel="noopener">View ↗</a>
-      </div>
-      <div class="cert-card">
-        <div class="cert-badge">6σ</div>
-        <div><b>Lean Six Sigma White Belt</b><span>Process Improvement</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="education" class="reveal">
-    <div class="sec-head"><span class="sec-num">06</span><span class="sec-title">Education</span><span class="sec-rule"></span></div>
-    <div class="cards2">
-      <div class="card">
-        <h4>M.Tech — Power Electronics &amp; Electrical Drives</h4>
-        <div class="yr">2020</div>
-        <p>Indian Institute of Technology (ISM), Dhanbad, Jharkhand</p>
-      </div>
-      <div class="card">
-        <h4>B.Tech — Electrical Engineering</h4>
-        <div class="yr">2017</div>
-        <p>CIEM, MAKAUT (Maulana Abul Kalam Azad University of Technology), Kolkata</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="awards" class="reveal">
-    <div class="sec-head"><span class="sec-num">07</span><span class="sec-title">Awards &amp; Recognition</span><span class="sec-rule"></span></div>
-    <div class="card">
-      <div class="award-item">
-        <div class="award-icon">◆</div>
-        <div><b>IEEE Green Technology Award, 2017</b><p>Awarded by IEEE for an innovative Bluetooth Mesh Switch for smart energy management.</p></div>
-      </div>
-      <div class="award-item">
-        <div class="award-icon">◆</div>
-        <div><b>ISLE Best Technical Paper Award, 2018</b><p>Awarded by the Indian Society of Lighting Engineers for research on power optimisation in electrical systems.</p></div>
-      </div>
-      <div class="award-item">
-        <div class="award-icon">◆</div>
-        <div><b>Featured Project, Instructables.com</b><p>Binary Watch microcontroller project featured with 81,000+ global views.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="standards" class="reveal">
-    <div class="sec-head"><span class="sec-num">08</span><span class="sec-title">Standards &amp; Regulatory Framework</span><span class="sec-rule"></span></div>
-    <div class="card">
-      <div class="standards-block"><div class="label">Metro Railway &amp; Infrastructure</div><div class="codes">RDSO/SPN/198 · CMRS/CRS Inspection Procedures · NBC 2016 · NBCS 2026</div></div>
-      <div class="standards-block"><div class="label">LV Switchgear &amp; Panels</div><div class="codes">IEC 61439 · IS 8623</div></div>
-      <div class="standards-block"><div class="label">Fire Detection &amp; Suppression</div><div class="codes">NFPA 10 · NFPA 20 · NFPA 22 · NFPA 72 · NFPA 130 · NFPA 2001</div></div>
-      <div class="standards-block"><div class="label">Battery &amp; UPS Systems</div><div class="codes">IEC 60896 · IEC 62619 · IEC 62040 · EN 50171 · IEC 61557-8</div></div>
-      <div class="standards-block" style="margin-bottom:0;"><div class="label">Electrical Systems</div><div class="codes">IS 3043 · IS 732 · IS 2309 · IS 5216 (Part 1 &amp; 2) · IS 2189 · IS 7098 (Part 1) · IS 694</div></div>
-    </div>
-  </section>
-
-  <section id="training" class="reveal">
-    <div class="sec-head"><span class="sec-num">09</span><span class="sec-title">Training &amp; Professional Development</span><span class="sec-rule"></span></div>
-    <div class="card">
-      <ul class="duties">
-        <li>Power Supply Arrangements, Coaching &amp; Train Lighting Systems — Eastern Railway, Howrah Division, Kolkata</li>
-        <li>Transformer &amp; Switchgear Fabrication, Testing, and Operations — Andrew Yule &amp; Co. Ltd., Kolkata</li>
-        <li>Autonomous Robot Design — Robo Tryst 2014, IIT Delhi (National-level technical festival)</li>
-        <li>Micro-Satellite Design &amp; Development — ESCI, The Institution of Engineers (India)</li>
-      </ul>
-    </div>
-  </section>
-
-  <footer>
-    <span>KAUSTAV NANDY · ELECTRICAL EXPERT (E&amp;M), METRO RAIL</span>
-    <span>LAST UPDATED <span id="footdate"></span></span>
-  </footer>
-
-</div>
+<footer>
+  <div class="contact-row">
+    <a href="tel:+918017529272">+91-8017529272</a>
+    <a href="mailto:Kaustavnandy017@gmail.com">Kaustavnandy017@gmail.com</a>
+    <a href="http://www.linkedin.com/in/kaustav-nandy17">linkedin.com/in/kaustav-nandy17</a>
+    <span>Kolkata, India</span>
+  </div>
+  <div class="fine">KAUSTAV NANDY — DESIGN CONCEPT 01 (INTERACTIVE) — CONTROL ROOM</div>
+</footer>
 
 <script>
-  document.getElementById('footdate').textContent = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  // uptime clock
+  var start = Date.now();
+  var upEl = document.getElementById('uptime');
+  setInterval(function(){
+    var s = Math.floor((Date.now() - start) / 1000);
+    var hh = String(Math.floor(s / 3600)).padStart(2, '0');
+    var mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    var ss = String(s % 60).padStart(2, '0');
+    if (upEl) upEl.textContent = hh + ':' + mm + ':' + ss;
+  }, 1000);
 
-  // scroll-reveal for sections
-  var revealEls = document.querySelectorAll('.reveal');
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  // LED flicker
+  var leds = document.querySelectorAll('.led');
+  setInterval(function(){
+    if (!leds.length) return;
+    var i = Math.floor(Math.random() * leds.length);
+    leds[i].classList.add('flicker');
+    setTimeout(function(){ leds[i].classList.remove('flicker'); }, 300);
+  }, 1600);
+
+  // stat count-up
+  function countUp(el){
+    var target = parseFloat(el.dataset.target);
+    var decimals = el.dataset.decimal ? parseInt(el.dataset.decimal) : 0;
+    var pad = el.dataset.pad ? parseInt(el.dataset.pad) : 0;
+    var suffix = el.dataset.suffix || '';
+    var duration = 1100;
+    var startTime = null;
+    function step(ts){
+      if (!startTime) startTime = ts;
+      var progress = Math.min((ts - startTime) / duration, 1);
+      var value = target * progress;
+      var text = decimals ? value.toFixed(decimals) : Math.floor(value).toString();
+      if (pad) text = text.padStart(pad, '0');
+      el.textContent = text;
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = (decimals ? target.toFixed(decimals) : (pad ? String(target).padStart(pad,'0') : target)) + suffix;
+    }
+    requestAnimationFrame(step);
+  }
+  document.querySelectorAll('.countup').forEach(countUp);
+
+  // career map
+  var jobs = [
+    {
+      dates:'Oct 2017 – Jun 2018', line:'Depot Line',
+      title:'Robotics Testing Engineer', company:'AB Soft Tech', location:'Kolkata, India',
+      bullets:['Designed, assembled, and validated autonomous line-following robots for industrial material-handling applications using microcontrollers.'],
+      achievements:[]
+    },
+    {
+      dates:'Jul 2018 – Nov 2021', line:'Depot Line',
+      title:'Building Automation & AV Engineer', company:'PRYME Technologies', location:'Kolkata, India',
+      bullets:[
+        'Designed power distribution schematics and signal routing layouts for building automation, intelligent lighting, and AV systems.',
+        'Programmed and commissioned KNX control systems and DALI/DMX lighting automation; supervised installation teams.',
+        'Calibrated AV devices, video matrices, and DSP processors; trained newly recruited engineers.'
+      ],
+      achievements:['The 42, Kolkata — India\'s tallest residential tower at delivery','U.S. Consulate, Kolkata — secure lighting automation system']
+    },
+    {
+      dates:'Nov 2021 – Feb 2025', line:'Purple Line',
+      title:'Electrical Expert (E&M), Metro Rail', company:'Voyants Solutions Pvt. Ltd. – RVNL PMC', location:'Kolkata, India',
+      bullets:[
+        'Supervised end-to-end E&M execution for the Airport–New Garia (Line 6) and Joka–Majherhat (Line 3) corridors, including Depot and 7 elevated stations.',
+        'Designed and verified LV panel boards, HVAC plant rooms, fire detection & suppression, and hydrant infrastructure.',
+        'Prepared BOQs, cost estimates, and tender packages across multidisciplinary interfaces.'
+      ],
+      achievements:['Commissioned the OCC / Data Centre serving Line 3 and Line 6','Obtained CRS approval for Joka–Majherhat — first phase of the Purple Line','Secured CRS clearance for ANS-1 and ANS-2 stations, Line 6']
+    },
+    {
+      dates:'Mar 2025 – Present', line:'Orange Line', current:true,
+      title:'Electrical Expert (E&M), Metro Rail', company:'HSRC Infra Services Ltd. (PMC of RVNL)', location:'Kolkata, India',
+      bullets:[
+        'Lead PMC oversight of E&M execution across the Airport–New Garia corridor (Line 6): Depot, 23 elevated stations, 1 underground station, plus Mominpur (Line 3).',
+        'Approve design submissions for LV panels, HVAC, fire detection & suppression, ensuring IS/IEC/NFPA/NBC/RDSO compliance.',
+        'Interface with contractors, WBSEDCL/CESC, State Government, and Civil/S&T teams; run pre-commissioning audits.'
+      ],
+      achievements:['Secured CRS approval for CBTC commissioning on the Joka–Majherhat section']
+    }
+  ];
+
+  function renderJob(id){
+    var j = jobs[id];
+    document.querySelectorAll('.station').forEach(function(s){
+      s.classList.toggle('active', parseInt(s.dataset.id) === id);
     });
-  }, { threshold: 0.12 });
-  revealEls.forEach(function(el){ io.observe(el); });
+    var bulletsHtml = j.bullets.map(function(b){ return '<li>' + b + '</li>'; }).join('');
+    var achHtml = j.achievements.length
+      ? '<div class="ach-title">Key achievements</div><ul>' + j.achievements.map(function(a){ return '<li class="ach">' + a + '</li>'; }).join('') + '</ul>'
+      : '';
+    document.getElementById('jobDetail').innerHTML =
+      '<div class="section-eyebrow">' + j.line + ' &middot; ' + j.dates + (j.current ? ' <span class="current-badge">● Current</span>' : '') + '</div>' +
+      '<div class="role">' + j.title + '</div>' +
+      '<div class="co">' + j.company + ' — ' + j.location + '</div>' +
+      '<ul>' + bulletsHtml + '</ul>' + achHtml;
+  }
+  document.querySelectorAll('.station').forEach(function(s){
+    s.addEventListener('click', function(){ renderJob(parseInt(s.dataset.id)); });
+  });
+  renderJob(3);
 
-  // animated skill bars, triggered once visible
-  var bars = document.querySelectorAll('.skill-fill');
-  var barIo = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){
-        var w = e.target.getAttribute('data-width');
-        e.target.style.width = w + '%';
-        barIo.unobserve(e.target);
+  // competency power-up cascade
+  function runDiagnostic(){
+    var toggles = document.querySelectorAll('.switch');
+    toggles.forEach(function(sw, i){
+      sw.classList.remove('on');
+      setTimeout(function(){ sw.classList.add('on'); }, i * 90);
+    });
+  }
+  window.addEventListener('load', function(){ setTimeout(runDiagnostic, 500); });
+  document.getElementById('rerunBtn').addEventListener('click', runDiagnostic);
+
+  // CRS inspection mini-game
+  var totalChecks = document.querySelectorAll('.check-row').length;
+  var completed = 0;
+  document.querySelectorAll('.insp-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      btn.disabled = true;
+      btn.textContent = 'Checking…';
+      var row = btn.closest('.check-row');
+      setTimeout(function(){
+        row.classList.add('complete');
+        btn.textContent = '✔ Cleared';
+        completed++;
+        if (completed === totalChecks){
+          setTimeout(function(){ document.getElementById('stampOverlay').classList.add('show'); }, 300);
+        }
+      }, 700);
+    });
+  });
+  document.getElementById('resetInsp').addEventListener('click', function(){
+    completed = 0;
+    document.getElementById('stampOverlay').classList.remove('show');
+    document.querySelectorAll('.check-row').forEach(function(row){
+      row.classList.remove('complete');
+      var btn = row.querySelector('.insp-btn');
+      btn.disabled = false;
+      btn.textContent = 'Inspect ▸';
+    });
+  });
+
+  // live grid background — nodes, wiring, and traveling current pulses
+  (function(){
+    var canvas = document.getElementById('bgCanvas');
+    var ctx = canvas.getContext('2d');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var nodes = [];
+    var pulses = [];
+    var mouse = { x: -9999, y: -9999 };
+    var LINK_DIST = 170;
+    var COLORS = ['0,217,255', '255,176,32', '61,220,132'];
+
+    function resize(){
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildNodes();
+    }
+
+    function buildNodes(){
+      nodes = [];
+      var cell = 130;
+      var cols = Math.ceil(W / cell) + 1;
+      var rows = Math.ceil(H / cell) + 1;
+      for (var r = 0; r < rows; r++){
+        for (var c = 0; c < cols; c++){
+          nodes.push({
+            x: c * cell + (Math.random() - 0.5) * 60,
+            y: r * cell + (Math.random() - 0.5) * 60,
+            phase: Math.random() * Math.PI * 2,
+            glow: 0
+          });
+        }
       }
-    });
-  }, { threshold: 0.4 });
-  bars.forEach(function(el){ barIo.observe(el); });
+      links = [];
+      for (var i = 0; i < nodes.length; i++){
+        for (var j = i + 1; j < nodes.length; j++){
+          var dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          if (d < LINK_DIST) links.push({ a: nodes[i], b: nodes[j], d: d });
+        }
+      }
+    }
+
+    var links = [];
+
+    function spawnPulse(){
+      if (!links.length) return;
+      var link = links[Math.floor(Math.random() * links.length)];
+      var reversed = Math.random() < 0.5;
+      pulses.push({
+        a: reversed ? link.b : link.a,
+        b: reversed ? link.a : link.b,
+        t: 0,
+        speed: 0.006 + Math.random() * 0.01,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)]
+      });
+    }
+
+    function step(ts){
+      ctx.clearRect(0, 0, W, H);
+
+      // wiring
+      ctx.lineWidth = 1;
+      for (var i = 0; i < links.length; i++){
+        var l = links[i];
+        var alpha = 0.06 * (1 - l.d / LINK_DIST);
+        ctx.strokeStyle = 'rgba(138,149,163,' + alpha.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(l.a.x, l.a.y);
+        ctx.lineTo(l.b.x, l.b.y);
+        ctx.stroke();
+      }
+
+      // mouse proximity glow feeding into nearby nodes
+      for (var n = 0; n < nodes.length; n++){
+        var node = nodes[n];
+        var mdx = node.x - mouse.x, mdy = node.y - mouse.y;
+        var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+        if (mdist < 150) node.glow = Math.max(node.glow, 1 - mdist / 150);
+        node.glow *= 0.94;
+      }
+
+      // nodes
+      for (var n2 = 0; n2 < nodes.length; n2++){
+        var nd = nodes[n2];
+        var pulse = 0.35 + 0.25 * Math.sin(ts * 0.0012 + nd.phase);
+        var base = 'rgba(42,50,60,' + pulse.toFixed(2) + ')';
+        ctx.fillStyle = nd.glow > 0.02 ? 'rgba(0,217,255,' + (0.25 + nd.glow * 0.6).toFixed(2) + ')' : base;
+        ctx.beginPath();
+        ctx.arc(nd.x, nd.y, nd.glow > 0.02 ? 2.6 : 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // traveling current pulses
+      for (var p = pulses.length - 1; p >= 0; p--){
+        var pu = pulses[p];
+        pu.t += pu.speed;
+        if (pu.t >= 1){
+          pu.b.glow = 1;
+          pulses.splice(p, 1);
+          continue;
+        }
+        var px = pu.a.x + (pu.b.x - pu.a.x) * pu.t;
+        var py = pu.a.y + (pu.b.y - pu.a.y) * pu.t;
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(' + pu.color + ',0.9)';
+        ctx.shadowColor = 'rgba(' + pu.color + ',0.9)';
+        ctx.shadowBlur = 8;
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      if (!reduceMotion) requestAnimationFrame(step);
+    }
+
+    window.addEventListener('mousemove', function(e){ mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('mouseout', function(){ mouse.x = -9999; mouse.y = -9999; });
+    window.addEventListener('resize', function(){ resize(); });
+
+    resize();
+    if (!reduceMotion){
+      setInterval(spawnPulse, 260);
+      requestAnimationFrame(step);
+    } else {
+      step(0);
+    }
+  })();
 </script>
+
 </body>
 </html>
