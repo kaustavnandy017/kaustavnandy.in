@@ -5,49 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kaustav Nandy — Electrical Expert, Metro Rail</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#12161C; --panel:#1B222B; --panel-2:#222C37; --border:#2A323C;
+    --bg:#000000; --panel:#0A0A0A; --panel-2:#141414; --border:#2B2B2B; --border-strong:#444;
     --amber:#FFB020; --cyan:#00D9FF; --green:#3DDC84; --purple:#B98CFF; --orange:#FF8A3D;
-    --text:#E8EDF2; --text-dim:#8A95A3;
+    --text:#F2F2F2; --text-dim:#8C8C8C;
+    --glass-brd:#2B2B2B;
+    --glow-cyan:0 0 40px rgba(0,217,255,.14); --glow-amber:0 0 40px rgba(255,176,32,.14);
+    --ease:cubic-bezier(.22,1,.36,1); --persp:1200px;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  body{
-    background:var(--bg); color:var(--text); font-family:'Space Mono','Courier New',monospace;
-  }
+  html{scroll-behavior:smooth; overflow-x:hidden;}
+  body{ background:var(--bg); color:var(--text); font-family:'Space Mono','Courier New',monospace; overflow-x:hidden; }
   #bgCanvas{position:fixed; inset:0; width:100%; height:100%; z-index:-1; display:block;}
   a{color:inherit; text-decoration:none;}
   button{font-family:inherit;}
   .wrap{max-width:1080px; margin:0 auto; padding:0 32px;}
 
-  nav{border-bottom:1px solid var(--border); background:rgba(18,22,28,.85); position:sticky; top:0; backdrop-filter:blur(6px); z-index:20;}
+  /* scroll progress */
+  #scrollProgress{position:fixed; top:0; left:0; height:3px; width:0%; z-index:60;
+    background:linear-gradient(90deg,var(--cyan),var(--amber),var(--purple));
+    box-shadow:0 0 10px rgba(0,217,255,.6); transition:width .08s linear;}
+
+  /* boot overlay */
+  #bootOverlay{position:fixed; inset:0; z-index:100; background:#0A0D11; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:16px; transition:opacity .5s var(--ease), visibility .5s;}
+  #bootOverlay.hide{opacity:0; visibility:hidden; pointer-events:none;}
+  .boot-lines{font-size:12px; color:var(--green); line-height:1.9; min-height:140px; width:min(90vw,420px);}
+  .boot-lines span{display:block; opacity:0; animation:bootIn .35s forwards;}
+  .boot-bar-wrap{width:min(90vw,420px); height:4px; background:var(--panel-2); border-radius:2px; overflow:hidden;}
+  .boot-bar{height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--green)); box-shadow:0 0 10px var(--cyan); transition:width 1.1s var(--ease);}
+  .boot-skip{font-size:10px; color:var(--text-dim); letter-spacing:1.5px; text-transform:uppercase;}
+  @keyframes bootIn{to{opacity:1;}}
+
+  nav{border-bottom:1px solid var(--border); background:rgba(0,0,0,.82); position:sticky; top:0; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); z-index:20;}
   nav .wrap{display:flex; align-items:center; justify-content:space-between; height:68px;}
   .logo{display:flex; align-items:center; gap:10px; font-family:'Oswald',sans-serif; font-weight:600; letter-spacing:2px;}
-  .logo-box{width:34px; height:34px; border:1px solid var(--cyan); border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--cyan); font-size:13px; box-shadow:0 0 10px rgba(0,217,255,.25) inset;}
+  .logo-box{width:34px; height:34px; border:1px solid var(--cyan); border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--cyan); font-size:13px; box-shadow:0 0 10px rgba(0,217,255,.25) inset; transition:box-shadow .2s, transform .2s;}
+  .logo-box:hover{box-shadow:0 0 18px rgba(0,217,255,.5) inset, 0 0 14px rgba(0,217,255,.35); transform:translateY(-1px);}
   .navlinks{display:flex; gap:26px;}
-  .navlinks a{display:flex; align-items:center; gap:7px; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); transition:color .15s;}
+  .navlinks a{position:relative; display:flex; align-items:center; gap:7px; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); transition:color .15s;}
+  .navlinks a::after{content:''; position:absolute; left:0; right:0; bottom:-22px; height:2px; background:linear-gradient(90deg,var(--cyan),var(--amber)); transform:scaleX(0); transform-origin:left; transition:transform .25s var(--ease);}
   .navlinks a:hover{color:var(--text);}
+  .navlinks a.active{color:var(--text);}
+  .navlinks a.active::after{transform:scaleX(1);}
   .nav-featured{color:var(--amber) !important; font-weight:700;}
   .dot-sm{width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 5px var(--green);}
+  .nav-toggle{display:none; width:36px; height:36px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:16px; align-items:center; justify-content:center; cursor:pointer;}
 
-  header.hero{padding:64px 0 50px;}
-  .hero-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:56px; align-items:start;}
+  header.hero{padding:76px 0 56px; position:relative; overflow:hidden;}
+  .hero-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:56px; align-items:start; perspective:1100px;}
   .eyebrow{display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:2px; color:var(--green); margin-bottom:20px; text-transform:uppercase;}
-  h1{font-family:'Oswald',sans-serif; font-weight:700; font-size:52px; line-height:1.03; letter-spacing:1px; text-transform:uppercase;}
+  h1{font-family:'Oswald',sans-serif; font-weight:700; font-size:54px; line-height:1.03; letter-spacing:1px; text-transform:uppercase;}
   h1 span{color:var(--cyan);}
-  .sub{margin-top:16px; font-size:15px; color:var(--text-dim); max-width:440px; line-height:1.6;}
-  .stat-strip{display:flex; gap:28px; margin-top:30px; flex-wrap:wrap;}
-  .stat b{display:block; font-family:'Oswald',sans-serif; font-size:26px; color:var(--amber);}
+  h1 .grad{background:linear-gradient(100deg,var(--cyan) 10%,var(--purple) 55%,var(--amber) 100%); -webkit-background-clip:text; background-clip:text; color:transparent; background-size:200% auto; animation:gradShift 6s linear infinite;}
+  @keyframes gradShift{to{background-position:200% center;}}
+  .sub{margin-top:16px; font-size:15px; color:var(--text-dim); max-width:440px; line-height:1.6; text-align:justify; hyphens:auto;}
+  .stat-strip{display:flex; gap:28px; margin-top:30px; flex-wrap:wrap; perspective:800px;}
+  .stat{transition:transform .3s var(--ease); transform-style:preserve-3d; cursor:default;}
+  .stat:hover{transform:translateZ(30px) rotateX(-8deg);}
+  .stat b{display:block; font-family:'Oswald',sans-serif; font-size:26px; color:var(--amber); font-variant-numeric:tabular-nums;}
   .stat span{font-size:11px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;}
+  .hero-depth{transform-style:preserve-3d; will-change:transform;}
   .cta-row{display:flex; gap:14px; margin-top:34px;}
-  .btn{padding:14px 26px; border-radius:30px; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; border:1px solid var(--border); cursor:pointer; transition:.15s;}
+  .btn{padding:14px 26px; border-radius:30px; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; border:1px solid var(--border); cursor:pointer; transition:transform .18s var(--ease), box-shadow .2s var(--ease), border-color .2s;}
   .btn-primary{background:radial-gradient(circle at 30% 30%, #ffcf6b, var(--amber)); color:#1a1200; border:none; box-shadow:0 0 22px rgba(255,176,32,.35);}
-  .btn-primary:active{transform:scale(.97);}
+  .btn-primary:hover{box-shadow:0 6px 30px rgba(255,176,32,.5);}
   .btn-ghost{color:var(--text); background:var(--panel);}
-  .btn-ghost:hover{border-color:var(--cyan); color:var(--cyan);}
+  .btn-ghost:hover{border-color:var(--cyan); color:var(--cyan); box-shadow:0 6px 24px rgba(0,217,255,.18);}
 
-  .panel{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:20px 22px; max-width:420px;}
+  /* glass sheen (cursor-tracking highlight) shared by panels — kept subtle */
+  .glass-sheen{position:relative; overflow:hidden;}
+  .glass-sheen::before{content:''; position:absolute; inset:0; z-index:1; background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.07), transparent 55%); opacity:0; transition:opacity .35s; pointer-events:none;}
+  .glass-sheen:hover::before{opacity:1;}
+  .glass-sheen > *{position:relative; z-index:0;}
+
+  #electronTrail{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1;}
+
+  /* ambient light sources — each breathes on its own phase, and scrolling
+     shifts which ones are lit, so the page lighting changes as you move */
+  .lamp{position:fixed; border-radius:50%; pointer-events:none; z-index:-1; opacity:0;
+    will-change:opacity, transform; mix-blend-mode:screen;}
+  .lamp.flare{transition:opacity .12s ease-out, transform .12s ease-out;}
+
+  /* page-wide surge blast, fired by hammering the power core */
+  @keyframes blastShake{
+    0%{transform:translate3d(0,0,0) rotate(0deg);}
+    15%{transform:translate3d(-9px,4px,0) rotate(-.5deg);}
+    30%{transform:translate3d(8px,-6px,0) rotate(.45deg);}
+    45%{transform:translate3d(-6px,-3px,0) rotate(-.3deg);}
+    60%{transform:translate3d(5px,5px,0) rotate(.25deg);}
+    80%{transform:translate3d(-3px,2px,0) rotate(-.12deg);}
+    100%{transform:translate3d(0,0,0) rotate(0deg);}
+  }
+  body.blasting{animation:blastShake .7s cubic-bezier(.36,.07,.19,.97);}
+  body.blasting section, body.blasting header.hero{animation:blastScatter .8s var(--ease);}
+  @keyframes blastScatter{
+    0%{transform:none; filter:none;}
+    22%{transform:perspective(1200px) translate3d(var(--bx,0px), var(--by,0px), -120px) rotateZ(var(--brz,0deg)); filter:brightness(1.5) saturate(1.4);}
+    100%{transform:none; filter:none;}
+  }
+  .blast-flash{position:fixed; inset:0; z-index:900; pointer-events:none; opacity:0;
+    background:radial-gradient(circle at var(--fx,50%) var(--fy,50%), rgba(255,176,32,.5), rgba(0,217,255,.18) 35%, transparent 70%);}
+  .blast-flash.fire{animation:blastFlash .75s ease-out;}
+  @keyframes blastFlash{0%{opacity:0;}12%{opacity:1;}100%{opacity:0;}}
+  .blast-ring{position:fixed; z-index:899; pointer-events:none; border-radius:50%; border:2px solid rgba(255,176,32,.8);
+    width:40px; height:40px; margin:-20px 0 0 -20px; opacity:0;}
+  .blast-ring.fire{animation:blastRing .8s cubic-bezier(.16,1,.3,1);}
+  @keyframes blastRing{0%{opacity:.9; transform:scale(.2);}100%{opacity:0; transform:scale(26);}}
+
+  /* interactive 3D power core */
+  .hero-side{display:flex; flex-direction:column; gap:16px; max-width:420px;}
+  .core-wrap{position:relative; width:100%; height:300px; border:1px solid var(--glass-brd); border-radius:8px; overflow:hidden; background:
+      radial-gradient(circle at 50% 45%, rgba(0,217,255,.07), transparent 62%), #050505;
+    cursor:grab; touch-action:none;}
+  .core-wrap:active{cursor:grabbing;}
+  .core-wrap canvas{display:block; width:100%; height:100%;}
+  .core-tag{position:absolute; top:10px; left:12px; font-size:9px; letter-spacing:2px; color:var(--cyan); pointer-events:none; text-transform:uppercase;}
+  .core-hint{position:absolute; bottom:10px; right:12px; font-size:9px; letter-spacing:1px; color:var(--text-dim); pointer-events:none; text-transform:uppercase; transition:opacity .4s;}
+  .core-hint.faded{opacity:0;}
+
+  .panel{background:var(--panel); border:1px solid var(--glass-brd); border-radius:8px; padding:20px 22px; max-width:420px; box-shadow:0 1px 0 rgba(255,255,255,.03) inset; transition:transform .25s var(--ease), border-color .25s, box-shadow .25s var(--ease); transform-style:preserve-3d; will-change:transform;}
+  .panel:hover{border-color:rgba(0,217,255,.4); box-shadow:0 1px 0 rgba(255,255,255,.03) inset, var(--glow-cyan);}
   .panel-head{display:flex; justify-content:space-between; align-items:center; font-size:11px; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-bottom:14px;}
   .led{width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); animation:ledPulse 2.2s ease-in-out infinite;}
   .led.flicker{background:var(--cyan); box-shadow:0 0 10px var(--cyan);}
@@ -68,9 +149,9 @@
 
   /* waveform lab */
   .wf-controls{display:flex; gap:32px; margin-bottom:20px; flex-wrap:wrap;}
-  .wf-group{display:flex; align-items:center; gap:10px;}
+  .wf-group{display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0;}
   .wf-label{font-size:11px; letter-spacing:1.5px; color:var(--text-dim); text-transform:uppercase;}
-  .wf-btns{display:flex; gap:6px;}
+  .wf-btns{display:flex; gap:6px; flex-wrap:wrap; min-width:0;}
   .wf-btn{padding:7px 16px; font-size:12px; letter-spacing:1px; text-transform:uppercase; border:1px solid var(--border); background:var(--panel-2); color:var(--text-dim); border-radius:20px; cursor:pointer; transition:.15s;}
   .wf-btn:hover{border-color:var(--cyan); color:var(--text);}
   .wf-btn.active{background:rgba(0,217,255,.12); border-color:var(--cyan); color:var(--cyan);}
@@ -78,42 +159,63 @@
   .wf-readout{margin-top:14px; font-size:12.5px; color:var(--text-dim);}
 
   section{padding:20px 0 70px;}
+  section.reveal{opacity:0; transform:perspective(1400px) rotateX(12deg) translateY(50px) scale(.975); transform-origin:top center; will-change:transform, opacity;}
   .section-eyebrow{font-size:11px; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-bottom:6px; display:flex; align-items:center; gap:10px;}
-  .section-title{font-family:'Oswald',sans-serif; font-size:24px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;}
-  .section-sub{font-size:13px; color:var(--text-dim); margin-bottom:28px; max-width:560px; line-height:1.6;}
+  .section-title{font-family:'Oswald',sans-serif; font-size:24px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;
+    text-shadow:0 1px 0 #1a1a1a, 0 2px 0 #171717, 0 3px 0 #141414, 0 4px 0 #101010, 0 5px 8px rgba(0,0,0,.7);}
+  .section-sub{font-size:13px; color:var(--text-dim); margin-bottom:28px; max-width:560px; line-height:1.6; text-align:justify; hyphens:auto;}
   .hint{color:var(--cyan); animation:hintPulse 1.8s ease-in-out infinite;}
   @keyframes hintPulse{0%,100%{opacity:.45;}50%{opacity:1;}}
 
-  /* career map */
-  .map-wrap{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:38px 34px 32px;}
-  .line-track{position:relative; height:2px; background:var(--border); margin:0 26px; border-radius:2px;}
-  .line-fill{position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(to right, #8A95A3, #B98CFF 55%, #FF8A3D); border-radius:2px;}
-  .train{position:absolute; top:-3px; width:14px; height:8px; border-radius:4px; background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:trainMove 7s linear infinite alternate;}
-  @keyframes trainMove{from{left:0%;}to{left:calc(100% - 14px);}}
-  .stations{display:flex; justify-content:space-between; margin-top:-8px; position:relative;}
-  .station{background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:10px; color:inherit; padding:0; width:130px;}
-  .station .mark{width:15px; height:15px; border-radius:50%; background:var(--panel); border:3px solid var(--border); transition:.2s;}
-  .station.active .mark{width:19px; height:19px; box-shadow:0 0 0 5px rgba(255,255,255,.06);}
-  .station .lbl{font-size:11px; color:var(--text-dim); text-align:center; line-height:1.45;}
-  .station .lbl b{display:block; color:var(--text); font-size:12px; margin-bottom:2px;}
+  /* career map — drawn like a real transit diagram */
+  .map-wrap{background:var(--panel); border:1px solid var(--glass-brd); border-radius:8px; padding:34px 30px 30px; perspective:var(--persp);}
+  .map-stage{transform-style:preserve-3d; transition:transform .35s var(--ease); will-change:transform;}
+  .metro{position:relative; padding:6px 0 4px;}
+  .metro-svg{display:block; width:100%; height:210px; overflow:visible;}
+  .metro-route{fill:none; stroke-width:9; stroke-linecap:round; stroke-linejoin:round;}
+  .metro-casing{fill:none; stroke:#000; stroke-width:15; stroke-linecap:round; stroke-linejoin:round; opacity:.85;}
+  .metro-train{fill:var(--cyan); filter:drop-shadow(0 0 6px var(--cyan));}
+  .metro-legend{display:flex; gap:18px; flex-wrap:wrap; margin-top:2px; font-size:10px; letter-spacing:1px; color:var(--text-dim); text-transform:uppercase;}
+  .metro-legend i{display:inline-block; width:16px; height:4px; border-radius:2px; margin-right:6px; vertical-align:middle;}
+
+  /* station buttons sit on top of the drawn line.
+     the button itself is a zero-size anchor point so the DOT lands exactly on the
+     route coordinate; the label is then offset clear of the line, never across it. */
+  .stations{position:absolute; inset:0; pointer-events:none; z-index:3;}
+  .metro-svg{position:relative; z-index:1;}
+  .station{position:absolute; width:0; height:0; background:none; border:none; padding:0; color:inherit;
+    cursor:pointer; pointer-events:auto;}
+  .station .mark{position:absolute; left:0; top:0; width:17px; height:17px; margin:-8.5px 0 0 -8.5px;
+    border-radius:50%; background:#000; border:4px solid var(--text-dim); box-sizing:border-box;
+    transition:transform .25s var(--ease), border-color .25s, box-shadow .25s; z-index:2;}
+  .station:hover .mark{transform:scale(1.28);}
+  .station.active .mark{border-color:var(--cyan); box-shadow:0 0 0 5px rgba(0,217,255,.16), 0 0 16px rgba(0,217,255,.5); transform:scale(1.32);}
+  .station.interchange .mark{width:23px; height:23px; margin:-11.5px 0 0 -11.5px; border-width:5px;}
+  .station .lbl{position:absolute; left:0; top:20px; transform:translateX(-50%); width:150px;
+    font-size:10.5px; color:var(--text-dim); text-align:center; line-height:1.45; letter-spacing:.2px;
+    text-shadow:0 2px 6px #000, 0 0 3px #000;}
+  .station .lbl b{display:block; color:var(--text); font-size:11.5px; margin-bottom:2px; letter-spacing:.3px; white-space:nowrap;}
   .station.active .lbl b{color:var(--cyan);}
+  /* label above the dot instead of below */
+  .station.lbl-up .lbl{top:auto; bottom:20px;}
   .current-badge{display:inline-block; font-size:9px; letter-spacing:1px; color:var(--green); border:1px solid var(--green); border-radius:10px; padding:2px 8px;}
 
-  .job-detail{margin-top:32px; padding-top:26px; border-top:1px solid var(--border);}
+  .job-detail{margin-top:32px; padding-top:26px; border-top:1px solid var(--border); animation:fadeUp .4s var(--ease);}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(10px);}to{opacity:1; transform:none;}}
   .job-detail .role{font-family:'Oswald',sans-serif; font-size:22px; font-weight:600; margin:8px 0 2px; letter-spacing:.5px;}
   .job-detail .co{font-size:13px; color:var(--cyan); margin-bottom:14px;}
   .job-detail ul{list-style:none;}
-  .job-detail li{font-size:13px; color:var(--text-dim); padding:6px 0 6px 18px; position:relative; line-height:1.6;}
+  .job-detail li{font-size:13px; color:var(--text-dim); padding:6px 0 6px 18px; position:relative; line-height:1.6; text-align:justify; hyphens:auto;}
   .job-detail li::before{content:'▸'; position:absolute; left:0; color:var(--cyan);}
   .ach-title{font-size:11px; letter-spacing:1.5px; color:var(--amber); text-transform:uppercase; margin-top:16px;}
   .job-detail li.ach::before{content:'★'; color:var(--amber);}
 
   /* competencies */
   .diag-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; flex-wrap:wrap; gap:12px;}
-  .rerun-btn{padding:9px 18px; border-radius:20px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; background:var(--panel); border:1px solid var(--border); color:var(--text-dim); cursor:pointer;}
-  .rerun-btn:hover{color:var(--cyan); border-color:var(--cyan);}
+  .rerun-btn{padding:9px 18px; border-radius:20px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; background:var(--panel); border:1px solid var(--border); color:var(--text-dim); cursor:pointer; transition:.2s;}
+  .rerun-btn:hover{color:var(--cyan); border-color:var(--cyan); box-shadow:0 0 16px rgba(0,217,255,.18);}
   .toggle-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:12px;}
-  .skill-toggle{display:flex; align-items:center; gap:12px; padding:13px 16px; background:var(--panel); border:1px solid var(--border); border-radius:8px; font-size:13px; cursor:pointer; transition:border-color .15s;}
+  .skill-toggle{display:flex; align-items:center; gap:12px; padding:13px 16px; background:var(--panel); border:1px solid var(--border); border-radius:8px; font-size:13px; cursor:pointer; transition:border-color .2s, transform .2s; transform-style:preserve-3d; will-change:transform;}
   .skill-toggle:hover{border-color:var(--cyan);}
   .switch{width:34px; height:18px; border-radius:9px; background:var(--panel-2); position:relative; flex-shrink:0; border:1px solid var(--border); transition:.2s;}
   .switch.on{background:rgba(61,220,132,.15); border-color:var(--green);}
@@ -125,30 +227,32 @@
   .lvl.proficient{color:var(--text-dim); border:1px solid var(--border);}
 
   /* CRS game */
-  .game-panel{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:30px 32px; position:relative; overflow:hidden;}
+  .game-panel{background:var(--panel); border:1px solid var(--glass-brd); border-radius:8px; padding:30px 32px; position:relative; overflow:hidden; transition:border-color .3s;}
+  .game-panel:hover{border-color:var(--border-strong);}
   .check-row{display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-top:1px solid var(--border); gap:16px;}
   .check-row:first-of-type{border-top:none;}
   .ci-label{font-size:13px;}
   .ci-std{font-size:11px; color:var(--text-dim); margin-top:3px;}
-  .insp-btn{padding:8px 16px; font-size:11px; letter-spacing:1px; text-transform:uppercase; border:1px solid var(--border); background:var(--panel-2); color:var(--text); border-radius:20px; cursor:pointer; white-space:nowrap; min-width:104px;}
+  .insp-btn{padding:8px 16px; font-size:11px; letter-spacing:1px; text-transform:uppercase; border:1px solid var(--border); background:var(--panel-2); color:var(--text); border-radius:20px; cursor:pointer; white-space:nowrap; min-width:104px; transition:.2s;}
   .insp-btn:hover:not(:disabled){border-color:var(--cyan); color:var(--cyan);}
   .insp-btn:disabled{opacity:.7; cursor:default;}
   .check-row.complete .insp-btn{border-color:var(--green); color:var(--green);}
-  .stamp-overlay{position:absolute; inset:0; background:rgba(18,22,28,.92); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s;}
+  .stamp-overlay{position:absolute; inset:0; background:rgba(14,17,22,.92); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s;}
   .stamp-overlay.show{opacity:1; pointer-events:auto;}
-  .stamp{border:4px solid var(--green); color:var(--green); font-family:'Oswald',sans-serif; font-weight:700; font-size:24px; letter-spacing:3px; padding:18px 32px; transform:rotate(-8deg) scale(.75); text-transform:uppercase; text-align:center; transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
+  .stamp{border:4px solid var(--green); color:var(--green); font-family:'Oswald',sans-serif; font-weight:700; font-size:24px; letter-spacing:3px; padding:18px 32px; transform:rotate(-8deg) scale(.75); text-transform:uppercase; text-align:center; transition:transform .35s cubic-bezier(.34,1.56,.64,1); box-shadow:0 0 40px rgba(61,220,132,.25);}
   .stamp-overlay.show .stamp{transform:rotate(-8deg) scale(1);}
   .stamp small{display:block; font-family:'Space Mono',monospace; font-weight:400; font-size:11px; letter-spacing:1px; margin-top:8px; color:var(--text-dim);}
-  .reset-link{position:absolute; top:18px; right:20px; font-size:11px; color:var(--text-dim); text-decoration:underline; cursor:pointer; background:none; border:none;}
+  .reset-link{position:absolute; top:18px; right:20px; font-size:11px; color:var(--text-dim); text-decoration:underline; cursor:pointer; background:none; border:none; z-index:2;}
 
   /* project modules */
   .module-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:16px;}
-  .module-card{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px 20px; display:flex; flex-direction:column; gap:10px;}
+  .module-card{background:var(--panel); border:1px solid var(--glass-brd); border-radius:8px; padding:18px 20px; display:flex; flex-direction:column; gap:10px; transition:transform .25s var(--ease), border-color .25s; transform-style:preserve-3d; will-change:transform;}
+  .module-card:hover{border-color:rgba(0,217,255,.4);}
   .mod-head{display:flex; justify-content:space-between; align-items:center;}
   .mod-id{font-size:11px; letter-spacing:1.5px; color:var(--text-dim);}
   .led.amber{background:var(--amber); box-shadow:0 0 6px var(--amber); animation:none; opacity:.85;}
   .mod-title{font-family:'Oswald',sans-serif; font-size:16px; font-weight:600; letter-spacing:.3px;}
-  .mod-desc{font-size:12.5px; color:var(--text-dim); line-height:1.6; flex:1;}
+  .mod-desc{font-size:12.5px; color:var(--text-dim); line-height:1.6; flex:1; text-align:justify; hyphens:auto;}
   .mod-tags{display:flex; gap:8px; flex-wrap:wrap;}
   .tag-chip{font-size:10px; letter-spacing:.5px; padding:3px 9px; border:1px solid var(--border); border-radius:12px; color:var(--text-dim);}
   .mod-link{font-size:12px; color:var(--cyan); align-self:flex-start;}
@@ -159,7 +263,8 @@
   .cred-grid{display:grid; grid-template-columns:1.2fr 1fr; gap:48px; margin-top:26px;}
   .cred-label{font-size:11px; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-bottom:14px;}
   .cert-list{display:flex; flex-direction:column; gap:10px;}
-  .cert-row{display:flex; align-items:center; gap:14px; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px 14px;}
+  .cert-row{display:flex; align-items:center; gap:14px; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px 14px; transition:transform .2s var(--ease), border-color .2s; transform-style:preserve-3d; will-change:transform;}
+  .cert-row:hover{border-color:rgba(0,217,255,.4);}
   .id-badge{width:36px; height:36px; border-radius:50%; background:var(--panel-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--cyan); flex-shrink:0;}
   .cert-body{flex:1;}
   .cert-name{font-size:13px;}
@@ -183,8 +288,25 @@
   .std-vals{color:var(--text-dim);}
 
   /* contact */
-  .contact-panel{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:30px 32px; display:flex; align-items:center; justify-content:space-between; gap:30px; flex-wrap:wrap;}
-  .contact-lead{font-size:14px; max-width:420px; line-height:1.6; margin-bottom:16px;}
+  .contact-panel{background:var(--panel); border:1px solid var(--glass-brd); border-radius:8px; padding:30px 32px; display:flex; align-items:center; justify-content:space-between; gap:30px; flex-wrap:wrap;}
+  .contact-lead{font-size:14px; max-width:420px; line-height:1.6; margin-bottom:16px; text-align:justify;}
+  .contact-actions{display:flex; flex-direction:column; gap:10px;}
+  .contact-actions .btn{text-align:center; white-space:nowrap;}
+  /* minimal glass button — frosted panel, hairline edge, no glow */
+  .btn-glass{
+    background:rgba(255,255,255,.045);
+    backdrop-filter:blur(12px) saturate(130%); -webkit-backdrop-filter:blur(12px) saturate(130%);
+    border:1px solid rgba(255,255,255,.14);
+    color:var(--text); font-weight:400; letter-spacing:1.2px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+    transition:background .25s var(--ease), border-color .25s var(--ease), transform .18s var(--ease);
+  }
+  .btn-glass:hover{background:rgba(255,255,255,.085); border-color:rgba(255,255,255,.28);}
+  .btn-glass:active{background:rgba(255,255,255,.05);}
+  .btn-glass:focus-visible{outline:2px solid var(--cyan); outline-offset:3px;}
+  .btn-inert{display:inline-block; cursor:default; opacity:.75;}
+  .contact-links a{transition:color .15s;}
+  .contact-links a:hover{color:var(--cyan); text-decoration:underline;}
   .contact-links{display:flex; flex-direction:column; gap:10px; font-size:13px;}
   .contact-links a, .contact-links span{color:var(--text-dim); display:flex; align-items:center; gap:8px;}
   .contact-links a:hover{color:var(--cyan);}
@@ -193,45 +315,56 @@
   .ff-head{display:flex; align-items:center; gap:26px; margin-bottom:22px; flex-wrap:wrap;}
   .ff-stat{display:flex; flex-direction:column; align-items:flex-start;}
   .ff-stat span{font-size:10px; letter-spacing:1.5px; color:var(--text-dim); text-transform:uppercase;}
-  .ff-stat b{font-family:'Oswald',sans-serif; font-size:22px; color:var(--amber);}
+  .ff-stat b{font-family:'Oswald',sans-serif; font-size:22px; color:var(--amber); font-variant-numeric:tabular-nums;}
   .ff-timer-wrap{flex:1; height:8px; background:var(--panel-2); border-radius:4px; overflow:hidden; min-width:140px;}
   .ff-timer-bar{height:100%; width:100%; background:var(--cyan); transition:width .05s linear, background .2s;}
   .relay-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(90px,1fr)); gap:12px; margin-bottom:18px;}
-  .relay{aspect-ratio:1; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); color:var(--text-dim); font-family:'Space Mono',monospace; font-size:13px; cursor:pointer; transition:.15s;}
-  .relay:hover{border-color:var(--text-dim);}
+  .relay{aspect-ratio:1; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); color:var(--text-dim); font-family:'Space Mono',monospace; font-size:13px; cursor:pointer; transition:transform .22s var(--ease), border-color .2s, background .2s, color .2s; transform-style:preserve-3d; will-change:transform;}
+  .relay:hover{border-color:var(--border-strong); color:var(--text); animation:relayNudge .3s ease-in-out;}
+  .relay:active{transform:scale(.97);}
+  @keyframes relayNudge{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-2px);}
+    75%{transform:translateX(2px);}
+  }
   .relay.fault{background:rgba(226,75,74,.15); border-color:#E24B4A; color:#ff8f8f; animation:faultPulse .5s ease-in-out infinite;}
   @keyframes faultPulse{0%,100%{box-shadow:0 0 0 rgba(226,75,74,.5);}50%{box-shadow:0 0 16px rgba(226,75,74,.7);}}
   .ff-msg{font-size:13px; color:var(--text-dim); margin-bottom:16px; min-height:18px;}
   .rerun-btn.active{color:var(--cyan); border-color:var(--cyan);}
 
   /* electrical know-how quiz — featured */
-  .featured-badge{display:inline-block; font-size:11px; letter-spacing:1px; color:#1a1200; background:linear-gradient(135deg,#ffd76b,var(--amber)); padding:4px 10px; border-radius:12px; margin-left:10px; vertical-align:middle; font-family:'Space Mono',monospace; font-weight:700;}
-  .quiz-panel{border-color:var(--amber); box-shadow:0 0 0 1px rgba(255,176,32,.14), 0 0 34px rgba(255,176,32,.10);}
+  /* sits inside .section-title, so it must cancel that title's extruded text-shadow */
+  .featured-badge{display:inline-block; font-size:11px; letter-spacing:1px; color:#1a1200; background:linear-gradient(135deg,#ffd76b,var(--amber)); padding:4px 10px; border-radius:12px; margin-left:10px; vertical-align:middle; font-family:'Space Mono',monospace; font-weight:700; text-shadow:none; text-transform:none; line-height:1.5;}
+  .quiz-panel{border-color:var(--amber); box-shadow:0 0 0 1px rgba(255,176,32,.14), 0 0 34px rgba(255,176,32,.08);}
   .ff-of{font-size:12px; color:var(--text-dim); margin-left:2px;}
   .qz-question{font-size:16px; font-weight:600; margin-bottom:18px; line-height:1.55; font-family:'Oswald',sans-serif; color:var(--text);}
-  .qz-options{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px;}
-  .qz-opt{padding:14px 16px; text-align:left; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); color:var(--text); font-family:'Space Mono',monospace; font-size:13px; cursor:pointer; transition:.15s;}
-  .qz-opt:hover{border-color:var(--cyan);}
+  .qz-options{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; perspective:1000px;}
+  .qz-opt{padding:14px 16px; text-align:left; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); color:var(--text); font-family:'Space Mono',monospace; font-size:13px; cursor:pointer; transition:transform .22s var(--ease), border-color .2s, background .2s, color .2s; transform-style:preserve-3d; will-change:transform;}
+  .qz-opt:hover:not(:disabled){border-color:var(--cyan); transform:translateZ(26px) rotateX(-5deg);}
+  .qz-opt:active:not(:disabled){transform:translateZ(6px);}
   .qz-opt.correct{border-color:var(--green); background:rgba(61,220,132,.15); color:var(--green);}
   .qz-opt.wrong{border-color:#E24B4A; background:rgba(226,75,74,.15); color:#ff8f8f;}
   .qz-opt:disabled{cursor:default;}
-  .hof-panel{margin-top:20px; background:var(--panel); border:1px solid var(--amber); border-radius:12px; padding:22px 26px; box-shadow:0 0 24px rgba(255,176,32,.08);}
+  .hof-panel{margin-top:20px; background:var(--panel); border:1px solid var(--amber); border-radius:8px; padding:22px 26px; box-shadow:0 0 24px rgba(255,176,32,.06);}
   .hof-title{font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:var(--amber); margin-bottom:14px;}
   .hof-list{display:flex; flex-wrap:wrap; gap:10px;}
   .hof-chip{padding:8px 14px; background:var(--panel-2); border:1px solid var(--border); border-radius:20px; font-size:13px; color:var(--text); display:inline-flex; align-items:center; gap:6px;}
   .hof-chip i{color:var(--amber); font-style:normal;}
+  .hof-chip.hof-owner{border-color:var(--amber); color:var(--amber); background:rgba(255,176,32,.08);}
   .hof-empty{font-size:13px; color:var(--text-dim);}
   @media(max-width:600px){ .qz-options{grid-template-columns:1fr;} }
 
   /* terminal console */
-  .term-window{background:#0D1117; border:1px solid var(--border); border-radius:10px; overflow:hidden; font-family:'Space Mono',monospace;}
+  .term-window{background:#0A0D11; border:1px solid var(--border); border-radius:10px; overflow:hidden; font-family:'Space Mono',monospace; box-shadow:0 20px 50px rgba(0,0,0,.35);}
   .term-bar{display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--panel); border-bottom:1px solid var(--border);}
   .term-dot{width:10px; height:10px; border-radius:50%;}
   .term-dot.red{background:#E24B4A;}
   .term-dot.amber{background:var(--amber);}
   .term-dot.green{background:var(--green);}
   .term-title{margin-left:10px; font-size:11px; color:var(--text-dim); letter-spacing:1px;}
-  .term-body{padding:18px 20px; height:260px; overflow-y:auto; font-size:13px; line-height:1.7;}
+  .term-body{padding:18px 20px; height:260px; overflow-y:auto; font-size:13px; line-height:1.7; scrollbar-width:thin; scrollbar-color:var(--border) transparent;}
+  .term-body::-webkit-scrollbar{width:8px;}
+  .term-body::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px;}
   .term-line{color:var(--text-dim); white-space:pre-wrap; word-break:break-word;}
   .term-line.echo{color:var(--text);}
   .term-line.echo::before{content:'kn@substation:~$ '; color:var(--cyan);}
@@ -261,25 +394,122 @@
   }
 
   @media(max-width:820px){
-    .hero-grid{grid-template-columns:1fr;}
+    .hero-grid{grid-template-columns:1fr; perspective:none;}
     h1{font-size:38px;}
-    .navlinks{display:none;}
-    .stations{flex-wrap:wrap; gap:20px;}
-    .line-track{display:none;}
-    .station{width:auto;}
+    .nav-toggle{display:flex;}
+    .navlinks{display:none; position:absolute; top:68px; left:0; right:0; background:rgba(0,0,0,.97); backdrop-filter:blur(10px); flex-direction:column; gap:0; border-bottom:1px solid var(--border); padding:8px 0; max-height:calc(100vh - 68px); overflow-y:auto;}
+    .navlinks.open{display:flex;}
+    .navlinks a{padding:14px 32px; border-top:1px solid var(--border);}
+    .navlinks a:first-child{border-top:none;}
+    .navlinks a::after{display:none;}
+    /* the drawn route needs width — stack it as a vertical line diagram instead */
+    .metro-svg{display:none;}
+    .metro{padding:0;}
+    .stations{position:static; display:flex; flex-direction:column; gap:0; border-left:4px solid var(--border); margin-left:11px;}
+    .station{position:static; width:auto; height:auto; display:flex; flex-direction:row; align-items:flex-start; gap:14px; text-align:left; padding:12px 0; margin-left:-13px;}
+    .station .mark{position:static; margin:2px 0 0 0; flex-shrink:0;}
+    .station.interchange .mark{margin:0;}
+    .station .lbl, .station.lbl-up .lbl{position:static; transform:none; width:auto; top:auto; bottom:auto; text-align:left; text-shadow:none;}
+    .station .lbl b{white-space:normal;}
+    .panel{max-width:none;}
+    .hero-side{max-width:none;}
+    .contact-actions{width:100%;}
+  }
+
+  /* phones */
+  @media(max-width:560px){
+    .wrap{padding:0 18px;}
+    h1{font-size:31px; line-height:1.08;}
+    .sub{font-size:14px;}
+    section{padding:16px 0 52px;}
+    .section-title{font-size:20px;}
+    /* justified text needs room; ragged-right reads better on narrow columns */
+    .sub, .section-sub, .mod-desc, .job-detail li, .contact-lead{text-align:left;}
+    .stat-strip{gap:18px 22px;}
+    .stat b{font-size:22px;}
+    .cta-row{flex-direction:column; align-items:stretch;}
+    .cta-row .btn{width:100%;}
+    .map-wrap{padding:24px 18px 22px;}
+    .game-panel{padding:22px 18px;}
+    .contact-panel{padding:22px 18px;}
+    .contact-actions{width:100%;}
+    .contact-actions .btn{width:100%;}
+    .ff-head{gap:16px;}
+    .ff-timer-wrap{order:3; flex-basis:100%; min-width:0;}
+    .relay-grid{grid-template-columns:repeat(3, 1fr); gap:10px;}
+    .qz-question{font-size:15px;}
+    .lamp{mix-blend-mode:normal;}
+    .core-wrap{height:230px;}
+    .wf-controls{gap:16px;}
+    .wf-group{width:100%;}
+    .wf-btn{padding:7px 12px; font-size:11px; flex:1 1 auto;}
+    .wf-scope{height:180px;}
+    .term-body{height:210px; font-size:12px;}
+    .term-input-row{padding:10px 14px;}
+    .cert-row{flex-wrap:wrap; gap:10px;}
+    .cert-body{flex:1 1 60%; min-width:0;}
+    .toggle-grid{grid-template-columns:1fr;}
+    .module-grid{grid-template-columns:1fr;}
+    .boot-lines{font-size:11px;}
+  }
+
+  /* touch devices: hover-tilt never fires, so keep everything flat and tappable */
+  @media(hover:none){
+    .stat-strip, .relay-grid, .qz-options, .map-wrap, .hero-grid{perspective:none;}
+    .station:hover, .station.active:hover, .stat:hover,
+    .relay:hover, .qz-opt:hover:not(:disabled){transform:none;}
+    .station.active{transform:none;}
+    .relay:active{transform:scale(.96);}
+    .qz-opt:active:not(:disabled){transform:scale(.99);}
+    .btn:active{transform:scale(.97);}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    section.reveal{opacity:1 !important; transform:none !important;}
+    .train, .led, .hint, h1 .grad{animation:none !important;}
+    .hero-grid, .map-wrap, .stat-strip, .relay-grid, .qz-options{perspective:none !important;}
+    .station:hover, .station.active, .station.active:hover,
+    .stat:hover, .relay:hover, .relay:active,
+    .qz-opt:hover:not(:disabled), .qz-opt:active:not(:disabled),
+    .hero-depth, .panel, .module-card, .cert-row, .skill-toggle:hover{transform:none !important;}
+    .hero-depth, .panel{opacity:1 !important;}
+    #electronTrail{display:none !important;}
+    body.blasting, body.blasting section, body.blasting header.hero{animation:none !important;}
+    .blast-flash, .blast-ring{display:none !important;}
+    .metro-train{display:none !important;}
   }
 </style>
 </head>
 <body>
 
 <canvas id="bgCanvas"></canvas>
+<canvas id="electronTrail" aria-hidden="true"></canvas>
+
+<div class="lamp" id="lamp1" aria-hidden="true"></div>
+<div class="lamp" id="lamp2" aria-hidden="true"></div>
+<div class="lamp" id="lamp3" aria-hidden="true"></div>
+<div class="lamp" id="lamp4" aria-hidden="true"></div>
+<div class="lamp" id="lamp5" aria-hidden="true"></div>
+<div class="lamp" id="lamp6" aria-hidden="true"></div>
+<div class="lamp" id="lamp7" aria-hidden="true"></div>
+<div class="blast-flash" id="blastFlash" aria-hidden="true"></div>
+<div class="blast-ring" id="blastRing" aria-hidden="true"></div>
+<div id="scrollProgress"></div>
+
+<div id="bootOverlay">
+  <div class="boot-lines" id="bootLines"></div>
+  <div class="boot-bar-wrap"><div class="boot-bar" id="bootBar"></div></div>
+  <div class="boot-skip">click anywhere to skip</div>
+</div>
+
 <div class="volt-flash" id="voltFlash"></div>
 <div class="volt-toast" id="voltToast">⚡ Overvoltage detected<small>Systems nominal. Nice reflexes.</small></div>
 
 <nav>
   <div class="wrap">
     <div class="logo"><div class="logo-box">KN</div>KAUSTAV&nbsp;NANDY</div>
-    <div class="navlinks">
+    <div class="navlinks" id="navLinks">
       <a href="#map"><span class="dot-sm"></span>Career map</a>
       <a href="#systems"><span class="dot-sm"></span>Systems</a>
       <a href="#waveform"><span class="dot-sm"></span>Waveform lab</a>
@@ -288,14 +518,15 @@
       <a href="#console"><span class="dot-sm"></span>Console</a>
       <a href="#contact"><span class="dot-sm"></span>Contact</a>
     </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰</button>
   </div>
 </nav>
 
 <header class="hero">
   <div class="wrap hero-grid">
-    <div>
+    <div class="hero-depth" id="heroDepth">
       <div class="eyebrow"><span class="led"></span> system status: online</div>
-      <h1>Electrical<br>Expert <span>//</span><br>Metro Rail</h1>
+      <h1>Electrical<br>Expert <span>//</span><br><span class="grad">Metro Rail</span></h1>
       <p class="sub">8.5+ years engineering the E&amp;M backbone of mission-critical metro infrastructure — panels, power, fire, HVAC, and the paperwork that gets it all past CRS.</p>
       <div class="stat-strip">
         <div class="stat"><b class="countup" data-target="8.5" data-decimal="1" data-suffix="+">0</b><span>Years</span></div>
@@ -309,7 +540,14 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="hero-side">
+      <div class="core-wrap" id="coreWrap">
+        <canvas id="coreCanvas" role="img" aria-label="Interactive 3D power core. Move the pointer to steer it; click or tap to send an energy surge."></canvas>
+        <span class="core-tag">◆ POWER CORE</span>
+        <span class="core-hint" id="coreHint">drag to spin · click to surge</span>
+      </div>
+
+    <div class="panel glass-sheen" id="heroPanel">
       <div class="panel-head">Live readout <span class="led"></span></div>
       <div class="row"><span class="label"><span class="dot-sm"></span>Bus voltage</span><span class="val">415V</span></div>
       <div class="row"><span class="label"><span class="dot-sm"></span>Current role</span><span class="val">HSRC / RVNL</span></div>
@@ -318,33 +556,54 @@
       <a href="#waveform" class="panel-link">▸ Open live waveform lab</a>
       <a href="#quiz" class="panel-link panel-link-gold">★ Take the electrical quiz</a>
     </div>
+    </div>
   </div>
 </header>
 
-<section id="map">
+<section id="map" class="reveal">
   <div class="wrap">
     <div class="section-eyebrow">// interactive <span class="hint">▸ click a station to explore</span></div>
     <div class="section-title">Career line map</div>
     <p class="section-sub">Four years on the Depot Line before joining live revenue service on Kolkata Metro's Purple and Orange corridors. Click any station for the full stop-by-stop detail.</p>
 
-    <div class="map-wrap">
-      <div class="line-track">
-        <div class="line-fill"></div>
-        <div class="train"></div>
-      </div>
-      <div class="stations">
-        <button class="station" data-id="0"><span class="mark" style="border-color:#8A95A3"></span><span class="lbl"><b>AB Soft Tech</b>Oct 2017 – Jun 2018</span></button>
-        <button class="station" data-id="1"><span class="mark" style="border-color:#8A95A3"></span><span class="lbl"><b>PRYME Technologies</b>Jul 2018 – Nov 2021</span></button>
-        <button class="station" data-id="2"><span class="mark" style="border-color:#B98CFF"></span><span class="lbl"><b>Voyants / RVNL PMC</b>Nov 2021 – Feb 2025</span></button>
-        <button class="station" data-id="3"><span class="mark" style="border-color:#FF8A3D"></span><span class="lbl"><b>HSRC Infra / RVNL</b>Mar 2025 – Present</span></button>
-      </div>
+    <div class="map-wrap glass-sheen" id="mapWrap">
+      <div class="map-stage" id="mapStage">
+        <div class="metro">
+          <svg class="metro-svg" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true">
+            <!-- dark casing under the route, the way transit maps outline their lines -->
+            <path class="metro-casing" d="M 60 140 L 250 140 L 330 62 L 620 62 L 700 140 L 940 140" />
+            <!-- three coloured segments: depot years, Purple Line, Orange Line -->
+            <path class="metro-route" stroke="#8A95A3" d="M 60 140 L 250 140 L 330 62 L 400 62" />
+            <path class="metro-route" stroke="#B98CFF" d="M 400 62 L 620 62 L 660 101" />
+            <path class="metro-route" stroke="#FF8A3D" d="M 660 101 L 700 140 L 940 140" />
+            <circle class="metro-train" r="6">
+              <animateMotion dur="9s" repeatCount="indefinite"
+                path="M 60 140 L 250 140 L 330 62 L 620 62 L 700 140 L 940 140" />
+            </circle>
+          </svg>
 
-      <div class="job-detail" id="jobDetail"></div>
+          <div class="stations">
+            <!-- data-vx / data-vy are viewBox coordinates; JS maps them to exact pixels -->
+            <button class="station"                    data-id="0" data-vx="60"  data-vy="140"><span class="mark" style="border-color:#8A95A3"></span><span class="lbl"><b>AB Soft Tech</b>Oct 2017 – Jun 2018</span></button>
+            <button class="station"                    data-id="1" data-vx="250" data-vy="140"><span class="mark" style="border-color:#8A95A3"></span><span class="lbl"><b>PRYME Technologies</b>Jul 2018 – Nov 2021</span></button>
+            <button class="station interchange lbl-up" data-id="2" data-vx="470" data-vy="62"><span class="mark" style="border-color:#B98CFF"></span><span class="lbl"><b>Voyants / RVNL PMC</b>Nov 2021 – Feb 2025</span></button>
+            <button class="station interchange"        data-id="3" data-vx="880" data-vy="140"><span class="mark" style="border-color:#FF8A3D"></span><span class="lbl"><b>HSRC Infra / RVNL</b>Mar 2025 – Present</span></button>
+          </div>
+        </div>
+
+        <div class="metro-legend">
+          <span><i style="background:#8A95A3"></i>Depot</span>
+          <span><i style="background:#B98CFF"></i>Purple Line · Line 3</span>
+          <span><i style="background:#FF8A3D"></i>Orange Line · Line 6</span>
+        </div>
+
+        <div class="job-detail" id="jobDetail"></div>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="systems">
+<section id="systems" class="reveal">
   <div class="wrap">
     <div class="diag-head">
       <div>
@@ -366,13 +625,13 @@
   </div>
 </section>
 
-<section id="waveform">
+<section id="waveform" class="reveal">
   <div class="wrap">
     <div class="section-eyebrow">// interactive <span class="hint">▸ switch phases and connect a load</span></div>
     <div class="section-title">Waveform lab</div>
     <p class="section-sub">A live AC scope. Switch between single-phase and three-phase supply, then connect a resistive, inductive, or capacitive load and watch the current respond in real time.</p>
 
-    <div class="game-panel">
+    <div class="game-panel glass-sheen">
       <div class="wf-controls">
         <div class="wf-group">
           <span class="wf-label">Supply</span>
@@ -402,40 +661,39 @@
   </div>
 </section>
 
-<section id="projects">
+<section id="projects" class="reveal">
   <div class="wrap">
     <div class="section-eyebrow">// deployed &amp; in development</div>
     <div class="section-title">Project modules</div>
     <p class="section-sub">Independent builds alongside the day job — spanning asset tracking, computer vision, power systems modelling, and renewable integration.</p>
 
     <div class="module-grid">
-      <div class="module-card">
+      <div class="module-card glass-sheen">
         <div class="mod-head"><span class="mod-id">MOD-01</span><span class="led"></span></div>
         <div class="mod-title">Electrical Asset Management System</div>
         <p class="mod-desc">Centralized data management and service record system for electrical assets under the Kolkata Metro Line 6 corridor.</p>
         <div class="mod-tags"><span class="tag-chip">Asset Mgmt</span><span class="tag-chip">Metro Line 6</span></div>
         <a class="mod-link" href="https://script.google.com/macros/s/AKfycbxu-85N8l9rOQvZSiJFiAWNAp3UaIXoSOVr9h05RPmkGGaiwuY7lCkrpwJ6ZSV3faRK/exec">View live ↗</a>
       </div>
-      <div class="module-card">
+      <div class="module-card glass-sheen">
         <div class="mod-head"><span class="mod-id">MOD-02</span><span class="led amber"></span></div>
         <div class="mod-title">Third Rail Alignment Analysis</div>
         <p class="mod-desc">Python-based video analytics tool for third rail alignment assessment, calibration, and inspection.</p>
         <div class="mod-tags"><span class="tag-chip">Python</span><span class="tag-chip">Video analytics</span></div>
-        <span class="mod-link muted">Docs pending</span>
       </div>
-      <div class="module-card">
+      <div class="module-card glass-sheen">
         <div class="mod-head"><span class="mod-id">MOD-03</span><span class="led amber"></span></div>
         <div class="mod-title">Power Consumption Optimisation</div>
         <p class="mod-desc">M.Tech research modelling and simulating traction power consumption to optimise energy utilisation in railway electrical systems.</p>
         <div class="mod-tags"><span class="tag-chip">MATLAB</span><span class="tag-chip">Electric power</span></div>
       </div>
-      <div class="module-card">
+      <div class="module-card glass-sheen">
         <div class="mod-head"><span class="mod-id">MOD-04</span><span class="led amber"></span></div>
         <div class="mod-title">THD Analysis in LED Driver Circuits</div>
         <p class="mod-desc">B.Tech study analysing and mitigating Total Harmonic Distortion in LED driver circuits in accordance with IEEE 519.</p>
         <div class="mod-tags"><span class="tag-chip">IEEE 519</span><span class="tag-chip">Power quality</span></div>
       </div>
-      <div class="module-card">
+      <div class="module-card glass-sheen">
         <div class="mod-head"><span class="mod-id">MOD-05</span><span class="led amber"></span></div>
         <div class="mod-title">Solar Grid Synchronisation System</div>
         <p class="mod-desc">Photovoltaic grid-interfacing system design, focused on inverter control strategies and grid stability.</p>
@@ -445,7 +703,7 @@
   </div>
 </section>
 
-<section id="credentials">
+<section id="credentials" class="reveal">
   <div class="wrap">
     <div class="section-eyebrow">// verified &amp; on file</div>
     <div class="section-title">Credentials</div>
@@ -454,6 +712,11 @@
       <div>
         <div class="cred-label">Certifications</div>
         <div class="cert-list">
+          <div class="cert-row">
+            <div class="id-badge">AI</div>
+            <div class="cert-body"><div class="cert-name">Google AI</div><div class="cert-sub">Professional Certificate · 8 courses</div></div>
+            <a class="cert-verify" href="https://coursera.org/verify/professional-cert/M2A0TAMT9T7C">Verify ↗</a>
+          </div>
           <div class="cert-row">
             <div class="id-badge">PM</div>
             <div class="cert-body"><div class="cert-name">Google Project Management</div><div class="cert-sub">Professional Certificate</div></div>
@@ -502,13 +765,13 @@
   </div>
 </section>
 
-<section id="faultfinder">
+<section id="faultfinder" class="reveal">
   <div class="wrap">
     <div class="section-eyebrow">// reflex game <span class="hint">▸ spot the fault before it trips</span></div>
     <div class="section-title">Fault finder</div>
     <p class="section-sub">A relay lights up faulty somewhere on the panel. Click it before the bar runs out — the panel gets faster every round.</p>
 
-    <div class="game-panel">
+    <div class="game-panel glass-sheen">
       <div class="ff-head">
         <div class="ff-stat"><span>Score</span><b id="ffScore">0</b></div>
         <div class="ff-stat"><span>Best</span><b id="ffBest">0</b></div>
@@ -529,15 +792,15 @@
   </div>
 </section>
 
-<section id="quiz">
+<section id="quiz" class="reveal">
   <div class="wrap">
-    <div class="section-eyebrow">// featured game <span class="hint">▸ 25 questions, easy to hard</span></div>
+    <div class="section-eyebrow">// featured game <span class="hint">▸ 25 shuffled from the full bank</span></div>
     <div class="section-title">Electrical know-how quiz <span class="featured-badge">★ Featured</span></div>
-    <p class="section-sub">25 multiple-choice questions, ramping from basics up to the standards used on live metro projects. Answer all 25 correctly and your name goes on the wall below.</p>
+    <p class="section-sub">A random 25 drawn from a larger bank every time you play, so no two rounds are the same — from basics up to the protection, standards, and fire-safety detail used on live metro projects. Answer every one correctly and your name goes on the wall below.</p>
 
-    <div class="game-panel quiz-panel">
+    <div class="game-panel quiz-panel glass-sheen">
       <div class="ff-head">
-        <div class="ff-stat"><span>Question</span><b id="qzNum">1</b><span class="ff-of">/ 25</span></div>
+        <div class="ff-stat"><span>Question</span><b id="qzNum">1</b><span class="ff-of">/ <span id="qzTotal">25</span></span></div>
         <div class="ff-stat"><span>Score</span><b id="qzScore">0</b></div>
         <div class="ff-timer-wrap"><div class="ff-timer-bar" id="qzProgressBar" style="width:0%;"></div></div>
         <button class="rerun-btn active" id="qzSfx">♪ SFX: ON</button>
@@ -557,13 +820,13 @@
   </div>
 </section>
 
-<section id="inspection">
+<section id="inspection" class="reveal">
   <div class="wrap">
     <div class="section-eyebrow">// small game <span class="hint">▸ click inspect on each item</span></div>
     <div class="section-title">Run a CRS inspection</div>
     <p class="section-sub">A quick, simplified look at what actually gets checked before a metro line clears CRS/CMRS and enters revenue service. Clear all five to get your approval stamp.</p>
 
-    <div class="game-panel">
+    <div class="game-panel glass-sheen">
       <button class="reset-link" id="resetInsp">Reset</button>
 
       <div class="check-row">
@@ -594,7 +857,7 @@
   </div>
 </section>
 
-<section id="console">
+<section id="console" class="reveal">
   <div class="wrap">
     <div class="section-eyebrow">// interactive <span class="hint">▸ try typing "help"</span></div>
     <div class="section-title">Engineering console</div>
@@ -616,30 +879,250 @@
   </div>
 </section>
 
-<section id="contact">
+<section id="contact" class="reveal">
   <div class="wrap">
     <div class="section-eyebrow">// open channel</div>
     <div class="section-title">Get in touch</div>
-    <div class="contact-panel">
+    <div class="contact-panel glass-sheen">
       <div>
-        <div class="contact-lead">Available for metro rail, transit infrastructure, and mission-critical E&amp;M engagements.</div>
+        <div class="contact-lead">Available for metro rail, Data Centre, transit infrastructure, and mission-critical E&amp;M engagements.</div>
         <div class="contact-links">
           <a href="tel:+918017529272"><span class="dot-sm"></span>+91-8017529272</a>
+          <a href="https://wa.me/918017529272" target="_blank" rel="noopener"><span class="dot-sm"></span>WhatsApp — +91-8017529272</a>
           <a href="mailto:Kaustavnandy017@gmail.com"><span class="dot-sm"></span>Kaustavnandy017@gmail.com</a>
           <a href="http://www.linkedin.com/in/kaustav-nandy17"><span class="dot-sm"></span>linkedin.com/in/kaustav-nandy17</a>
           <span><span class="dot-sm"></span>Kolkata, India</span>
         </div>
       </div>
-      <a class="btn btn-primary" href="mailto:Kaustavnandy017@gmail.com">Transmit message</a>
+      <div class="contact-actions">
+        <!-- once resume.pdf is uploaded next to index.html, make this a link:
+             <a class="btn btn-glass" href="resume.pdf" download>⤓ Download résumé</a> -->
+        <span class="btn btn-glass btn-inert" role="note">⤓ Download résumé</span>
+      </div>
     </div>
   </div>
 </section>
 
 <footer>
-  <div class="fine">KAUSTAV NANDY — ELECTRICAL EXPERT (E&amp;M), METRO RAIL — CONTROL ROOM BUILD</div>
+  <div class="fine">KAUSTAV NANDY — ELECTRICAL EXPERT (E&amp;M), METRO RAIL</div>
 </footer>
 
 <script>
+  var reduceMotionGlobal = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // boot sequence
+  (function(){
+    var overlay = document.getElementById('bootOverlay');
+    var linesEl = document.getElementById('bootLines');
+    var bar = document.getElementById('bootBar');
+    if (!overlay) return;
+    var lines = [
+      '> initializing substation link...',
+      '> loading E&M subsystem profile: kaustav_nandy',
+      '> panels ......... ONLINE',
+      '> fire & suppression ... ONLINE',
+      '> HVAC ............ ONLINE',
+      '> CRS clearance ... VERIFIED',
+      '> system status: ONLINE'
+    ];
+    function hide(){ overlay.classList.add('hide'); }
+    if (reduceMotionGlobal){ hide(); return; }
+    lines.forEach(function(t, i){
+      var s = document.createElement('span');
+      s.textContent = t;
+      s.style.animationDelay = (i * 0.16) + 's';
+      linesEl.appendChild(s);
+    });
+    requestAnimationFrame(function(){ bar.style.width = '100%'; });
+    var doneTimer = setTimeout(hide, 1500);
+    overlay.addEventListener('click', function(){ clearTimeout(doneTimer); hide(); });
+  })();
+
+  // scroll progress bar
+  (function(){
+    var bar = document.getElementById('scrollProgress');
+    if (!bar) return;
+    function update(){
+      var h = document.documentElement;
+      var scrollTop = h.scrollTop || document.body.scrollTop;
+      var max = h.scrollHeight - h.clientHeight;
+      bar.style.width = (max > 0 ? (scrollTop / max) * 100 : 0) + '%';
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+
+  // mobile nav toggle
+  (function(){
+    var toggle = document.getElementById('navToggle');
+    var links = document.getElementById('navLinks');
+    if (!toggle || !links) return;
+    toggle.addEventListener('click', function(){
+      links.classList.toggle('open');
+    });
+    links.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){ links.classList.remove('open'); });
+    });
+  })();
+
+  // scrollspy active nav link
+  (function(){
+    var sections = document.querySelectorAll('section[id]');
+    var navA = document.querySelectorAll('#navLinks a');
+    if (!sections.length || !navA.length || !('IntersectionObserver' in window)) return;
+    var map = {};
+    navA.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          navA.forEach(function(a){ a.classList.remove('active'); });
+          var link = map[e.target.id];
+          if (link) link.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(function(s){ io.observe(s); });
+  })();
+
+  // scroll-linked 3D reveal — transform tracks scroll position continuously, not a one-shot trigger
+  (function(){
+    var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    if (!els.length) return;
+    if (reduceMotionGlobal){
+      els.forEach(function(el){ el.style.opacity = 1; el.style.transform = 'none'; });
+      return;
+    }
+    var ticking = false;
+    function apply(){
+      var vh = window.innerHeight;
+      var start = vh * 0.9, end = vh * 0.35;
+      // a perspective rotateX inflates the element's box past the viewport on
+      // narrow screens, so drop to a flat rise there
+      var flat = window.innerWidth < 821;
+      els.forEach(function(el){
+        var r = el.getBoundingClientRect();
+        var p = (start - r.top) / (start - end);
+        p = Math.max(0, Math.min(1, p));
+        var ty = (flat ? 26 : 50) * (1 - p);
+        el.style.opacity = p;
+        if (flat){
+          el.style.transform = 'translateY(' + ty.toFixed(1) + 'px)';
+        } else {
+          var rx = 12 * (1 - p);
+          var sc = 0.975 + 0.025 * p;
+          el.style.transform = 'perspective(1400px) rotateX(' + rx.toFixed(2) + 'deg) translateY(' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+        }
+      });
+      ticking = false;
+    }
+    function onScroll(){
+      if (!ticking){ ticking = true; requestAnimationFrame(apply); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    // resize switches the flat/3D branch — apply immediately so a stale
+    // desktop transform can never linger at a narrow width
+    window.addEventListener('resize', function(){ ticking = false; apply(); });
+    apply();
+  })();
+
+  // hero recedes into depth as you scroll past it
+  (function(){
+    if (reduceMotionGlobal) return;
+    var hero = document.getElementById('heroDepth');
+    var panel = document.getElementById('heroPanel');
+    if (!hero) return;
+    var ticking = false;
+    function apply(){
+      var y = window.scrollY || document.documentElement.scrollTop;
+      var vh = window.innerHeight;
+      var p = Math.max(0, Math.min(1, y / (vh * 0.9)));
+      var flat = window.innerWidth < 821;
+      if (flat){
+        hero.style.transform = 'translateY(' + (-p * 18).toFixed(0) + 'px)';
+        hero.style.opacity = (1 - p * 0.6).toFixed(3);
+        if (panel && !panel.matches(':hover')){ panel.style.transform = ''; panel.style.opacity = ''; }
+      } else {
+        hero.style.transform = 'translateZ(' + (-p * 220).toFixed(0) + 'px) rotateX(' + (p * 9).toFixed(2) + 'deg) translateY(' + (-p * 30).toFixed(0) + 'px)';
+        hero.style.opacity = (1 - p * 0.75).toFixed(3);
+        if (panel && !panel.matches(':hover')){
+          panel.style.transform = 'translateZ(' + (-p * 120).toFixed(0) + 'px) translateY(' + (-p * 14).toFixed(0) + 'px)';
+          panel.style.opacity = (1 - p * 0.7).toFixed(3);
+        }
+      }
+      ticking = false;
+    }
+    function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(apply); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function(){ ticking = false; apply(); });
+    window.__heroDepthApply = apply;
+    apply();
+  })();
+
+  // 3D tilt on hover — hero panel, project modules, cert rows, skill toggles
+  (function(){
+    if (reduceMotionGlobal) return;
+    // touch devices have no hover, so a tilt would stick after a tap
+    if (!window.matchMedia || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    function makeTilt(el, deg, lift){
+      el.addEventListener('mousemove', function(e){
+        var r = el.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = 'perspective(700px) rotateX(' + (-py * deg).toFixed(2) + 'deg) rotateY(' + (px * deg).toFixed(2) + 'deg) translateZ(' + lift + 'px)';
+      });
+      el.addEventListener('mouseleave', function(){
+        el.style.transform = '';
+        // hand the hero panel back to the scroll-depth driver
+        if (el.id === 'heroPanel' && window.__heroDepthApply) window.__heroDepthApply();
+      });
+    }
+    var hero = document.getElementById('heroPanel');
+    if (hero) makeTilt(hero, 8, 6);
+    document.querySelectorAll('.module-card').forEach(function(el){ makeTilt(el, 7, 10); });
+    document.querySelectorAll('.cert-row').forEach(function(el){ makeTilt(el, 5, 8); });
+    document.querySelectorAll('.skill-toggle').forEach(function(el){ makeTilt(el, 5, 8); });
+
+    // career map: the whole station plane banks toward the cursor, like a holo table
+    var mapWrap = document.getElementById('mapWrap');
+    var mapStage = document.getElementById('mapStage');
+    if (mapWrap && mapStage){
+      mapWrap.addEventListener('mousemove', function(e){
+        var r = mapWrap.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        mapStage.style.transform = 'rotateX(' + (-py * 7).toFixed(2) + 'deg) rotateY(' + (px * 9).toFixed(2) + 'deg)';
+      });
+      mapWrap.addEventListener('mouseleave', function(){ mapStage.style.transform = ''; });
+    }
+  })();
+
+  // glass-sheen: cursor-tracking highlight, delegated
+  (function(){
+    document.addEventListener('mousemove', function(e){
+      var el = e.target.closest ? e.target.closest('.glass-sheen') : null;
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  })();
+
+  // magnetic primary/ghost buttons
+  (function(){
+    if (reduceMotionGlobal) return;
+    if (!window.matchMedia || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    document.querySelectorAll('.btn-primary, .btn-ghost, .btn-glass').forEach(function(btn){
+      btn.addEventListener('mousemove', function(e){
+        var r = btn.getBoundingClientRect();
+        var x = (e.clientX - r.left - r.width / 2) * 0.25;
+        var y = (e.clientY - r.top - r.height / 2) * 0.25;
+        btn.style.transform = 'translate(' + x + 'px,' + (y - 2) + 'px)';
+      });
+      btn.addEventListener('mouseleave', function(){ btn.style.transform = ''; });
+    });
+  })();
+
   // uptime clock
   var start = Date.now();
   var upEl = document.getElementById('uptime');
@@ -742,6 +1225,32 @@
   });
   renderJob(3);
 
+  // place each station dot exactly on its route coordinate, mapped from the
+  // SVG's real rendered box (percentages drift because of container padding)
+  (function(){
+    var svg = document.querySelector('.metro-svg');
+    var stations = document.querySelectorAll('.station[data-vx]');
+    if (!svg || !stations.length) return;
+    var VB_W = 1000, VB_H = 210;
+    function place(){
+      if (getComputedStyle(svg).display === 'none'){
+        stations.forEach(function(st){ st.style.left = ''; st.style.top = ''; });
+        return;   // stacked mobile layout owns positioning
+      }
+      var host = svg.parentElement.getBoundingClientRect();
+      var r = svg.getBoundingClientRect();
+      var offX = r.left - host.left, offY = r.top - host.top;
+      stations.forEach(function(st){
+        var vx = parseFloat(st.dataset.vx), vy = parseFloat(st.dataset.vy);
+        st.style.left = (offX + (vx / VB_W) * r.width) + 'px';
+        st.style.top  = (offY + (vy / VB_H) * r.height) + 'px';
+      });
+    }
+    window.addEventListener('resize', place);
+    window.addEventListener('load', place);
+    place();
+  })();
+
   // competency power-up cascade
   function runDiagnostic(){
     var toggles = document.querySelectorAll('.switch');
@@ -793,6 +1302,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    // sin(kx - t) travels in +x, i.e. the trace sweeps left -> right across the scope
     function drawWave(amp, lagRad, dashed){
       var freq = (Math.PI * 2 * 3) / w;
       ctx.beginPath();
@@ -827,7 +1337,7 @@
       });
       ctx.setLineDash([]);
 
-      t += 0.045;
+      t += 0.020;
       if (!reduceMotion) requestAnimationFrame(frame);
     }
 
@@ -852,6 +1362,573 @@
         if (readout) readout.textContent = loadParams[loadType].desc;
       });
     });
+  })();
+
+  // ------------------------------------------------------------------
+  // interactive 3D power core — hand-rolled WebGL (no library),
+  // an icosphere with noise-displaced vertices, fresnel rim, wireframe
+  // shell, pointer steering, drag-spin, and a click "surge" pulse.
+  // ------------------------------------------------------------------
+  (function(){
+    var canvas = document.getElementById('coreCanvas');
+    if (!canvas) return;
+    var wrap = document.getElementById('coreWrap');
+    var hintEl = document.getElementById('coreHint');
+    var gl = null;
+    try { gl = canvas.getContext('webgl', { antialias:true, alpha:true }); } catch(e){ gl = null; }
+    if (!gl){ if (wrap) wrap.style.display = 'none'; return; }
+
+    // ---- tiny mat4 helpers ----
+    function m4identity(){ return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); }
+    function m4perspective(fovy, aspect, near, far){
+      var f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+      return new Float32Array([
+        f/aspect,0,0,0,
+        0,f,0,0,
+        0,0,(far+near)*nf,-1,
+        0,0,(2*far*near)*nf,0
+      ]);
+    }
+    function m4multiply(a, b){
+      var o = new Float32Array(16);
+      for (var i = 0; i < 4; i++){
+        for (var j = 0; j < 4; j++){
+          o[i*4+j] = a[0*4+j]*b[i*4+0] + a[1*4+j]*b[i*4+1] + a[2*4+j]*b[i*4+2] + a[3*4+j]*b[i*4+3];
+        }
+      }
+      return o;
+    }
+    function m4translate(x, y, z){ var m = m4identity(); m[12]=x; m[13]=y; m[14]=z; return m; }
+    function m4rotateX(a){ var c=Math.cos(a), s=Math.sin(a); var m=m4identity(); m[5]=c; m[6]=s; m[9]=-s; m[10]=c; return m; }
+    function m4rotateY(a){ var c=Math.cos(a), s=Math.sin(a); var m=m4identity(); m[0]=c; m[2]=-s; m[8]=s; m[10]=c; return m; }
+
+    // ---- icosphere geometry ----
+    function buildIcosphere(subdiv){
+      var t = (1 + Math.sqrt(5)) / 2;
+      var verts = [
+        [-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],
+        [0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],
+        [t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]
+      ].map(function(v){
+        var l = Math.hypot(v[0], v[1], v[2]);
+        return [v[0]/l, v[1]/l, v[2]/l];
+      });
+      var faces = [
+        [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+        [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+        [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+        [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+      ];
+      function midpoint(a, b, cache){
+        var key = Math.min(a,b) + '_' + Math.max(a,b);
+        if (cache[key] !== undefined) return cache[key];
+        var va = verts[a], vb = verts[b];
+        var m = [(va[0]+vb[0])/2, (va[1]+vb[1])/2, (va[2]+vb[2])/2];
+        var l = Math.hypot(m[0], m[1], m[2]);
+        verts.push([m[0]/l, m[1]/l, m[2]/l]);
+        cache[key] = verts.length - 1;
+        return cache[key];
+      }
+      for (var s = 0; s < subdiv; s++){
+        var next = [], cache = {};
+        for (var f = 0; f < faces.length; f++){
+          var tri = faces[f];
+          var a = midpoint(tri[0], tri[1], cache);
+          var b = midpoint(tri[1], tri[2], cache);
+          var c = midpoint(tri[2], tri[0], cache);
+          next.push([tri[0],a,c],[tri[1],b,a],[tri[2],c,b],[a,b,c]);
+        }
+        faces = next;
+      }
+      var pos = [], idx = [];
+      verts.forEach(function(v){ pos.push(v[0], v[1], v[2]); });
+      faces.forEach(function(f){ idx.push(f[0], f[1], f[2]); });
+      // wireframe edges (dedup)
+      var seen = {}, lines = [];
+      faces.forEach(function(f){
+        [[f[0],f[1]],[f[1],f[2]],[f[2],f[0]]].forEach(function(e){
+          var k = Math.min(e[0],e[1]) + '_' + Math.max(e[0],e[1]);
+          if (!seen[k]){ seen[k] = 1; lines.push(e[0], e[1]); }
+        });
+      });
+      return { pos: new Float32Array(pos), idx: new Uint16Array(idx), lines: new Uint16Array(lines) };
+    }
+
+    var geo = buildIcosphere(3); // 642 verts — safe for Uint16 indices
+
+    // ---- shaders ----
+    // shared noise displacement so the solid body and wireframe stay locked together
+    var displaceGLSL = [
+      'vec3 hash3(vec3 p){',
+      '  p = vec3(dot(p,vec3(127.1,311.7,74.7)), dot(p,vec3(269.5,183.3,246.1)), dot(p,vec3(113.5,271.9,124.6)));',
+      '  return -1.0 + 2.0*fract(sin(p)*43758.5453123);',
+      '}',
+      'float noise(vec3 p){',
+      '  vec3 i = floor(p), f = fract(p);',
+      '  vec3 u = f*f*(3.0-2.0*f);',
+      '  return mix(mix(mix(dot(hash3(i+vec3(0,0,0)),f-vec3(0,0,0)), dot(hash3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),',
+      '                 mix(dot(hash3(i+vec3(0,1,0)),f-vec3(0,1,0)), dot(hash3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),',
+      '             mix(mix(dot(hash3(i+vec3(0,0,1)),f-vec3(0,0,1)), dot(hash3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),',
+      '                 mix(dot(hash3(i+vec3(0,1,1)),f-vec3(0,1,1)), dot(hash3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z);',
+      '}',
+      'vec3 displace(vec3 n, float time, float surge){',
+      '  float wob = noise(n * 1.9 + vec3(0.0, time * 0.45, 0.0)) * 0.16;',
+      '  float ripple = sin(n.y * 7.0 - time * 2.2) * 0.022;',
+      '  float burst = surge * (0.20 + 0.12 * sin(n.x * 9.0 + time * 6.0));',
+      '  return n * (1.0 + wob + ripple + burst);',
+      '}'
+    ].join('\n');
+
+    var solidVS = [
+      'attribute vec3 aPos;',
+      'uniform mat4 uProj, uView, uModel;',
+      // uSurge is also read in the fragment shader (mediump) — precisions must match to link
+      'uniform float uTime;',
+      'uniform mediump float uSurge;',
+      'varying vec3 vNormal; varying vec3 vViewDir; varying float vWob;',
+      displaceGLSL,
+      'void main(){',
+      '  vec3 n = normalize(aPos);',
+      '  vec3 p = displace(n, uTime, uSurge);',
+      '  vWob = length(p) - 1.0;',
+      '  vec4 world = uModel * vec4(p, 1.0);',
+      '  vec4 eye = uView * world;',
+      '  vNormal = normalize(mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * n);',
+      '  vViewDir = normalize(-eye.xyz);',
+      '  gl_Position = uProj * eye;',
+      '}'
+    ].join('\n');
+
+    var solidFS = [
+      'precision mediump float;',
+      'varying vec3 vNormal; varying vec3 vViewDir; varying float vWob;',
+      'uniform float uSurge;',
+      'void main(){',
+      '  vec3 N = normalize(vNormal);',
+      '  vec3 V = normalize(vViewDir);',
+      '  vec3 L = normalize(vec3(0.5, 0.8, 0.6));',
+      '  float diff = max(dot(N, L), 0.0);',
+      '  float fres = pow(1.0 - max(dot(N, V), 0.0), 2.6);',
+      '  vec3 deep  = vec3(0.02, 0.05, 0.09);',
+      '  vec3 cyan  = vec3(0.00, 0.85, 1.00);',
+      '  vec3 amber = vec3(1.00, 0.69, 0.13);',
+      '  vec3 col = deep + cyan * diff * 0.30;',
+      '  col += mix(cyan, amber, clamp(vWob * 2.6 + 0.35, 0.0, 1.0)) * fres * 1.35;',
+      '  col += amber * uSurge * fres * 1.6;',
+      '  gl_FragColor = vec4(col, 0.92);',
+      '}'
+    ].join('\n');
+
+    var wireVS = [
+      'attribute vec3 aPos;',
+      'uniform mat4 uProj, uView, uModel;',
+      'uniform float uTime;',
+      'uniform mediump float uSurge;',
+      'varying float vDepth;',
+      displaceGLSL,
+      'void main(){',
+      '  vec3 n = normalize(aPos);',
+      '  vec3 p = displace(n, uTime, uSurge) * 1.06;',
+      '  vec4 eye = uView * uModel * vec4(p, 1.0);',
+      '  vDepth = clamp((eye.z + 5.0) / 3.0, 0.0, 1.0);',
+      '  gl_Position = uProj * eye;',
+      '}'
+    ].join('\n');
+
+    var wireFS = [
+      'precision mediump float;',
+      'varying float vDepth;',
+      'uniform float uSurge;',
+      'void main(){',
+      '  vec3 cyan = vec3(0.0, 0.85, 1.0);',
+      '  vec3 amber = vec3(1.0, 0.69, 0.13);',
+      '  float a = 0.05 + vDepth * 0.30 + uSurge * 0.35;',
+      '  gl_FragColor = vec4(mix(cyan, amber, uSurge), a);',
+      '}'
+    ].join('\n');
+
+    function compile(type, src){
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+        if (window.__coreDebug) console.warn('core shader compile failed:', gl.getShaderInfoLog(s));
+        gl.deleteShader(s); return null;
+      }
+      return s;
+    }
+    function link(vsSrc, fsSrc){
+      var vs = compile(gl.VERTEX_SHADER, vsSrc), fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      var p = gl.createProgram();
+      gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)){
+        if (window.__coreDebug) console.warn('core program link failed:', gl.getProgramInfoLog(p));
+        return null;
+      }
+      return p;
+    }
+
+    var solidProg = link(solidVS, solidFS);
+    var wireProg  = link(wireVS, wireFS);
+    if (!solidProg || !wireProg){ if (wrap) wrap.style.display = 'none'; return; }
+
+    var posBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, geo.pos, gl.STATIC_DRAW);
+    var idxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.idx, gl.STATIC_DRAW);
+    var lineBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lineBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.lines, gl.STATIC_DRAW);
+
+    function loc(p, n){ return gl.getUniformLocation(p, n); }
+    var U = {
+      solid: { proj: loc(solidProg,'uProj'), view: loc(solidProg,'uView'), model: loc(solidProg,'uModel'), time: loc(solidProg,'uTime'), surge: loc(solidProg,'uSurge'), pos: gl.getAttribLocation(solidProg,'aPos') },
+      wire:  { proj: loc(wireProg,'uProj'),  view: loc(wireProg,'uView'),  model: loc(wireProg,'uModel'),  time: loc(wireProg,'uTime'),  surge: loc(wireProg,'uSurge'),  pos: gl.getAttribLocation(wireProg,'aPos') }
+    };
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var proj = m4identity();
+    function resize(){
+      var w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      proj = m4perspective(50 * Math.PI/180, w / h, 0.1, 100);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // ---- interaction state ----
+    var targetRX = 0, targetRY = 0, curRX = 0, curRY = 0;
+    var spinVel = 0, autoSpin = 0;
+    var surge = 0, hovering = false, dragging = false, lastX = 0, interacted = false;
+
+    function pointerPos(e){
+      var r = canvas.getBoundingClientRect();
+      var cx = e.touches ? e.touches[0].clientX : e.clientX;
+      var cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - r.left) / r.width * 2 - 1, y: -((cy - r.top) / r.height * 2 - 1), cx: cx };
+    }
+    function markInteracted(){
+      if (interacted) return;
+      interacted = true;
+      if (hintEl) hintEl.classList.add('faded');
+    }
+    function onMove(e){
+      var p = pointerPos(e);
+      targetRY = p.x * 0.6;
+      targetRX = -p.y * 0.5;
+      if (dragging){
+        spinVel += (p.cx - lastX) * 0.0016;
+        lastX = p.cx;
+        markInteracted();
+      }
+    }
+    // hammering the core builds an overload; 4 quick hits blow the page
+    var hits = 0, lastHit = 0;
+    function registerHit(e){
+      var now = Date.now();
+      if (now - lastHit > 1100) hits = 0;
+      lastHit = now;
+      hits++;
+      if (hintEl && hits > 1 && hits < 4){
+        hintEl.classList.remove('faded');
+        hintEl.textContent = 'overload ' + hits + '/4 …';
+      }
+      if (hits >= 4){
+        hits = 0;
+        var r = canvas.getBoundingClientRect();
+        if (window.__blast) window.__blast(r.left + r.width / 2, r.top + r.height / 2);
+        surge = 1.4;
+        spinVel += 0.32;
+        if (hintEl){
+          hintEl.textContent = '⚡ surge released';
+          setTimeout(function(){ hintEl.textContent = 'drag to spin · click to surge'; hintEl.classList.add('faded'); }, 1500);
+        }
+      }
+    }
+    function onDown(e){
+      dragging = true;
+      lastX = e.touches ? e.touches[0].clientX : e.clientX;
+      surge = Math.min(surge + 0.85, 1.2);
+      markInteracted();
+      registerHit(e);
+    }
+    function onUp(){ dragging = false; }
+
+    wrap.addEventListener('mouseenter', function(){ hovering = true; });
+    wrap.addEventListener('mouseleave', function(){ hovering = false; dragging = false; targetRX = 0; targetRY = 0; });
+    wrap.addEventListener('mousemove', onMove);
+    wrap.addEventListener('mousedown', onDown);
+    window.addEventListener('mouseup', onUp);
+    // touch: keep the page scrollable, so only preventDefault while actually dragging
+    wrap.addEventListener('touchstart', function(e){ onDown(e); }, { passive: true });
+    wrap.addEventListener('touchmove', function(e){ if (dragging) e.preventDefault(); onMove(e); }, { passive: false });
+    wrap.addEventListener('touchend', onUp);
+    // keyboard: surge on Enter/Space when focused
+    canvas.setAttribute('tabindex', '0');
+    canvas.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); surge = Math.min(surge + 0.85, 1.2); markInteracted(); registerHit(e); }
+    });
+
+    // scroll nudges the core's idle spin, so it reacts to page movement too
+    var scrollSpin = 0, lastScrollY = window.scrollY || 0;
+    window.addEventListener('scroll', function(){
+      var y = window.scrollY || 0;
+      scrollSpin += (y - lastScrollY) * 0.0009;
+      lastScrollY = y;
+    }, { passive: true });
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+
+    var view = m4multiply(m4identity(), m4translate(0, 0, -3.5));
+    var t0 = (window.performance || Date).now();
+    var running = true;
+
+    function render(now){
+      var time = (now - t0) / 1000;
+
+      curRX += (targetRX - curRX) * 0.07;
+      curRY += (targetRY - curRY) * 0.07;
+      autoSpin += 0.0032 + spinVel + scrollSpin;
+      spinVel *= 0.94;
+      scrollSpin *= 0.90;
+      surge *= 0.94;
+
+      var model = m4multiply(m4rotateY(autoSpin + curRY), m4rotateX(curRX));
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      // solid body
+      gl.useProgram(solidProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.enableVertexAttribArray(U.solid.pos);
+      gl.vertexAttribPointer(U.solid.pos, 3, gl.FLOAT, false, 0, 0);
+      gl.uniformMatrix4fv(U.solid.proj, false, proj);
+      gl.uniformMatrix4fv(U.solid.view, false, view);
+      gl.uniformMatrix4fv(U.solid.model, false, model);
+      gl.uniform1f(U.solid.time, time);
+      gl.uniform1f(U.solid.surge, surge);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.drawElements(gl.TRIANGLES, geo.idx.length, gl.UNSIGNED_SHORT, 0);
+
+      // wireframe shell, counter-rotating
+      var wireModel = m4multiply(m4rotateY(-autoSpin * 0.45 + curRY), m4rotateX(curRX * 0.6));
+      gl.useProgram(wireProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.enableVertexAttribArray(U.wire.pos);
+      gl.vertexAttribPointer(U.wire.pos, 3, gl.FLOAT, false, 0, 0);
+      gl.uniformMatrix4fv(U.wire.proj, false, proj);
+      gl.uniformMatrix4fv(U.wire.view, false, view);
+      gl.uniformMatrix4fv(U.wire.model, false, wireModel);
+      gl.uniform1f(U.wire.time, time * 0.8);
+      gl.uniform1f(U.wire.surge, surge);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lineBuf);
+      gl.drawElements(gl.LINES, geo.lines.length, gl.UNSIGNED_SHORT, 0);
+
+      if (running && !reduceMotionGlobal) requestAnimationFrame(render);
+    }
+
+    if (reduceMotionGlobal){
+      render(t0);              // one static frame
+      if (hintEl) hintEl.textContent = 'static (reduced motion)';
+    } else {
+      requestAnimationFrame(render);
+      // stop drawing while off-screen
+      if ('IntersectionObserver' in window){
+        new IntersectionObserver(function(entries){
+          entries.forEach(function(en){
+            if (en.isIntersecting && !running){ running = true; requestAnimationFrame(render); }
+            else if (!en.isIntersecting){ running = false; }
+          });
+        }, { threshold: 0.01 }).observe(canvas);
+      }
+    }
+  })();
+
+  // ------------------------------------------------------------------
+  // shooting stars drifting across the backdrop
+  // ------------------------------------------------------------------
+  (function(){
+    var trailCanvas = document.getElementById('electronTrail');
+    if (!trailCanvas) return;
+    if (reduceMotionGlobal){ trailCanvas.style.display = 'none'; return; }
+
+    var ctx = trailCanvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0;
+    function resize(){
+      W = window.innerWidth; H = window.innerHeight;
+      trailCanvas.width = W * dpr; trailCanvas.height = H * dpr;
+      trailCanvas.style.width = W + 'px'; trailCanvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // ---- occasional shooting stars streaking across the backdrop ----
+    var stars = [];
+    var nextStar = 40 + Math.random() * 260;
+    function spawnStar(){
+      var fromLeft = Math.random() < 0.5;
+      var speed = 7 + Math.random() * 7;
+      var angle = (Math.random() * 0.35 + 0.18) * (fromLeft ? 1 : -1);
+      stars.push({
+        x: fromLeft ? -60 : W + 60,
+        y: Math.random() * H * 0.65,
+        vx: (fromLeft ? 1 : -1) * speed,
+        vy: Math.abs(Math.tan(angle)) * speed,
+        len: 70 + Math.random() * 110,
+        life: 1
+      });
+    }
+    function drawShootingStars(){
+      nextStar -= 1;
+      if (nextStar <= 0){ spawnStar(); nextStar = 140 + Math.random() * 420; }
+      for (var i = stars.length - 1; i >= 0; i--){
+        var s = stars[i];
+        s.x += s.vx; s.y += s.vy; s.life -= 0.006;
+        if (s.life <= 0 || s.x < -200 || s.x > W + 200 || s.y > H + 120){ stars.splice(i, 1); continue; }
+        var sp = Math.hypot(s.vx, s.vy);
+        var tx = s.x - (s.vx / sp) * s.len;
+        var ty = s.y - (s.vy / sp) * s.len;
+        var grad = ctx.createLinearGradient(s.x, s.y, tx, ty);
+        grad.addColorStop(0, 'rgba(255,255,255,' + (0.72 * s.life).toFixed(3) + ')');
+        grad.addColorStop(0.35, 'rgba(0,217,255,' + (0.30 * s.life).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(0,217,255,0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.7;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(tx, ty); ctx.stroke();
+        // bright head
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.85 * s.life).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(s.x, s.y, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function step(){
+      ctx.clearRect(0, 0, W, H);
+      drawShootingStars();
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+
+    return null;
+  })();
+
+  // ------------------------------------------------------------------
+  // ambient light sources — each lamp brightens and dims on its own
+  // phase as you scroll, so the page lighting shifts while you move.
+  // ------------------------------------------------------------------
+  window.__lamps = (function(){
+    var lamps = [
+      { el: document.getElementById('lamp1'), x: 10, y: 20, size: 520, hue: '0,217,255',   phase: 0.0, peak: 0.42, breathe: 0.9 },
+      { el: document.getElementById('lamp2'), x: 88, y: 30, size: 450, hue: '255,176,32',  phase: 1.1, peak: 0.34, breathe: 1.3 },
+      { el: document.getElementById('lamp3'), x: 26, y: 68, size: 580, hue: '185,140,255', phase: 2.2, peak: 0.36, breathe: 0.7 },
+      { el: document.getElementById('lamp4'), x: 76, y: 76, size: 430, hue: '61,220,132',  phase: 3.2, peak: 0.28, breathe: 1.1 },
+      { el: document.getElementById('lamp5'), x: 48, y: 8,  size: 500, hue: '0,217,255',   phase: 4.1, peak: 0.30, breathe: 1.5 },
+      { el: document.getElementById('lamp6'), x: 4,  y: 88, size: 400, hue: '255,138,61',  phase: 5.0, peak: 0.26, breathe: 0.8 },
+      { el: document.getElementById('lamp7'), x: 94, y: 56, size: 470, hue: '185,140,255', phase: 5.9, peak: 0.30, breathe: 1.2 }
+    ].filter(function(l){ return !!l.el; });
+    if (!lamps.length) return null;
+
+    lamps.forEach(function(l){
+      l.el.style.width = l.size + 'px';
+      l.el.style.height = l.size + 'px';
+      l.el.style.left = 'calc(' + l.x + '% - ' + (l.size / 2) + 'px)';
+      l.el.style.top  = 'calc(' + l.y + '% - ' + (l.size / 2) + 'px)';
+      l.el.style.background = 'radial-gradient(circle, rgba(' + l.hue + ',.62), rgba(' + l.hue + ',.17) 40%, transparent 70%)';
+      l.cur = 0;
+    });
+
+    if (reduceMotionGlobal){
+      lamps.forEach(function(l){ l.el.style.opacity = (l.peak * 0.45).toFixed(3); });
+      return null;
+    }
+
+    var scrollP = 0, flare = 0, t = 0;
+    function readScroll(){
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      scrollP = max > 0 ? h.scrollTop / max : 0;
+    }
+    window.addEventListener('scroll', readScroll, { passive: true });
+    window.addEventListener('resize', readScroll);
+    readScroll();
+
+    // continuous loop so the lamps breathe even when the page is still,
+    // while scroll position decides which of them are currently lit
+    function tick(){
+      t += 0.006;
+      flare *= 0.94;
+      lamps.forEach(function(l){
+        var scrollWave  = Math.sin(scrollP * Math.PI * 2.2 + l.phase);   // -1..1
+        var breatheWave = Math.sin(t * l.breathe + l.phase);             // -1..1
+        // never fully dark: a floor of ambience, lifted by scroll + breath
+        var target = l.peak * (0.30 + 0.48 * Math.max(0, scrollWave) + 0.22 * (breatheWave * 0.5 + 0.5));
+        target = Math.min(1, target + flare * l.peak * 1.6);
+        l.cur += (target - l.cur) * 0.05;
+        l.el.style.opacity = l.cur.toFixed(3);
+        l.el.style.transform = 'scale(' + (0.85 + l.cur * 0.9).toFixed(3) + ')';
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    return { flare: function(){ flare = 1; } };
+  })();
+
+  // ------------------------------------------------------------------
+  // surge blast — hammering the power core overloads the page
+  // ------------------------------------------------------------------
+  window.__blast = (function(){
+    var flash = document.getElementById('blastFlash');
+    var ring = document.getElementById('blastRing');
+    if (!flash || !ring) return function(){};
+    var blocks = document.querySelectorAll('section, header.hero');
+    var busy = false;
+
+    return function fire(originX, originY){
+      if (busy || reduceMotionGlobal) return;
+      busy = true;
+
+      var ox = originX == null ? window.innerWidth / 2 : originX;
+      var oy = originY == null ? window.innerHeight / 2 : originY;
+
+      flash.style.setProperty('--fx', (ox / window.innerWidth * 100) + '%');
+      flash.style.setProperty('--fy', (oy / window.innerHeight * 100) + '%');
+      ring.style.left = ox + 'px';
+      ring.style.top  = oy + 'px';
+
+      // give every block its own scatter vector so the page bursts outward
+      blocks.forEach(function(el){
+        el.style.setProperty('--bx', (Math.random() * 80 - 40).toFixed(0) + 'px');
+        el.style.setProperty('--by', (Math.random() * 60 - 30).toFixed(0) + 'px');
+        el.style.setProperty('--brz', (Math.random() * 3 - 1.5).toFixed(2) + 'deg');
+      });
+
+      flash.classList.remove('fire'); ring.classList.remove('fire');
+      void flash.offsetWidth; void ring.offsetWidth;   // restart the animations
+      flash.classList.add('fire'); ring.classList.add('fire');
+      document.body.classList.add('blasting');
+
+      if (window.__lamps) window.__lamps.flare();   // every light source spikes
+
+      setTimeout(function(){
+        document.body.classList.remove('blasting');
+        blocks.forEach(function(el){
+          el.style.removeProperty('--bx');
+          el.style.removeProperty('--by');
+          el.style.removeProperty('--brz');
+        });
+        busy = false;
+      }, 850);
+    };
   })();
 
   // CRS inspection mini-game
@@ -883,138 +1960,191 @@
     });
   });
 
-  // live grid background — nodes, wiring, and traveling current pulses
+  // live background — WebGL circuit-field shader, with a 2D particle fallback
   (function(){
     var canvas = document.getElementById('bgCanvas');
-    var ctx = canvas.getContext('2d');
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var nodes = [];
-    var pulses = [];
-    var mouse = { x: -9999, y: -9999 };
-    var LINK_DIST = 170;
-    var COLORS = ['0,217,255', '255,176,32', '61,220,132'];
+
+    function run2DFallback(){
+      var ctx = canvas.getContext('2d');
+      var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var nodes = [], pulses = [], links = [];
+      var mouse = { x: -9999, y: -9999 };
+      var LINK_DIST = 170;
+      var COLORS = ['0,217,255', '255,176,32', '61,220,132'];
+
+      function resize(){
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildNodes();
+      }
+      function buildNodes(){
+        nodes = [];
+        var cell = 130;
+        var cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
+        for (var r = 0; r < rows; r++){
+          for (var c = 0; c < cols; c++){
+            nodes.push({ x: c*cell+(Math.random()-0.5)*60, y: r*cell+(Math.random()-0.5)*60, phase: Math.random()*Math.PI*2, glow: 0 });
+          }
+        }
+        links = [];
+        for (var i = 0; i < nodes.length; i++){
+          for (var j = i+1; j < nodes.length; j++){
+            var dx = nodes[i].x-nodes[j].x, dy = nodes[i].y-nodes[j].y;
+            var d = Math.sqrt(dx*dx+dy*dy);
+            if (d < LINK_DIST) links.push({ a: nodes[i], b: nodes[j], d: d });
+          }
+        }
+      }
+      function spawnPulse(){
+        if (!links.length) return;
+        var link = links[Math.floor(Math.random()*links.length)];
+        var reversed = Math.random() < 0.5;
+        pulses.push({ a: reversed?link.b:link.a, b: reversed?link.a:link.b, t: 0, speed: 0.006+Math.random()*0.01, color: COLORS[Math.floor(Math.random()*COLORS.length)] });
+      }
+      function step(ts){
+        ctx.clearRect(0, 0, W, H);
+        ctx.lineWidth = 1;
+        for (var i = 0; i < links.length; i++){
+          var l = links[i];
+          var alpha = 0.06 * (1 - l.d / LINK_DIST);
+          ctx.strokeStyle = 'rgba(138,149,163,' + alpha.toFixed(3) + ')';
+          ctx.beginPath(); ctx.moveTo(l.a.x, l.a.y); ctx.lineTo(l.b.x, l.b.y); ctx.stroke();
+        }
+        for (var n = 0; n < nodes.length; n++){
+          var node = nodes[n];
+          var mdx = node.x-mouse.x, mdy = node.y-mouse.y;
+          var mdist = Math.sqrt(mdx*mdx+mdy*mdy);
+          if (mdist < 150) node.glow = Math.max(node.glow, 1 - mdist/150);
+          node.glow *= 0.94;
+        }
+        for (var n2 = 0; n2 < nodes.length; n2++){
+          var nd = nodes[n2];
+          var pulse = 0.35 + 0.25 * Math.sin(ts*0.0012 + nd.phase);
+          var base = 'rgba(42,50,60,' + pulse.toFixed(2) + ')';
+          ctx.fillStyle = nd.glow > 0.02 ? 'rgba(0,217,255,' + (0.25+nd.glow*0.6).toFixed(2) + ')' : base;
+          ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.glow > 0.02 ? 2.6 : 1.6, 0, Math.PI*2); ctx.fill();
+        }
+        for (var p = pulses.length-1; p >= 0; p--){
+          var pu = pulses[p];
+          pu.t += pu.speed;
+          if (pu.t >= 1){ pu.b.glow = 1; pulses.splice(p,1); continue; }
+          var px = pu.a.x + (pu.b.x-pu.a.x)*pu.t, py = pu.a.y + (pu.b.y-pu.a.y)*pu.t;
+          ctx.beginPath(); ctx.fillStyle = 'rgba('+pu.color+',0.9)'; ctx.shadowColor = 'rgba('+pu.color+',0.9)'; ctx.shadowBlur = 8;
+          ctx.arc(px, py, 2.2, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+        }
+        if (!reduceMotion) requestAnimationFrame(step);
+      }
+      window.addEventListener('mousemove', function(e){ mouse.x = e.clientX; mouse.y = e.clientY; });
+      window.addEventListener('mouseout', function(){ mouse.x = -9999; mouse.y = -9999; });
+      window.addEventListener('resize', resize);
+      resize();
+      if (!reduceMotion){ setInterval(spawnPulse, 260); requestAnimationFrame(step); } else { step(0); }
+    }
+
+    var gl = null;
+    try { gl = canvas.getContext('webgl', { antialias:false }) || canvas.getContext('experimental-webgl'); } catch(e){ gl = null; }
+    if (!gl){ run2DFallback(); return; }
+
+    var vsSource = 'attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }';
+    // dim, slow-drifting nebula — ray-marched fBM, center kept dark for text contrast
+    var fsSource = [
+      'precision highp float;',
+      'uniform vec2 uRes;',
+      'uniform float uTime;',
+      'uniform float uScroll;',
+      'mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }',
+      'float mapField(vec3 p, float t){',
+      '  p.xz *= rot(t * 0.35);',
+      '  p.xy *= rot(t * 0.25);',
+      '  vec3 q = p * 2.0 + t;',
+      '  return length(p + vec3(sin(t * 0.6))) * log(length(p) + 1.0)',
+      '       + sin(q.x + sin(q.z + sin(q.y))) * 0.5 - 1.0;',
+      '}',
+      'void main(){',
+      '  vec2 uv = gl_FragCoord.xy / min(uRes.x, uRes.y) - vec2(0.9, 0.5);',
+      '  uv.x += 0.4;',
+      '  uv += vec2(uScroll * 0.22, -uScroll * 0.12);',
+      '  float t = uTime * 0.6 + uScroll * 1.4;',
+      '  vec3 col = vec3(0.0);',
+      '  float d = 2.5 - uScroll * 0.9;',
+      '  for (int i = 0; i <= 5; i++){',
+      '    vec3 p = vec3(0.0, 0.0, 5.0) + normalize(vec3(uv, -1.0)) * d;',
+      '    float rz = mapField(p, t);',
+      '    float f = clamp((rz - mapField(p + 0.1, t)) * 0.5, -0.1, 1.0);',
+      '    vec3 base = vec3(0.07, 0.09, 0.16) + vec3(0.7, 0.46, 1.15) * f;',
+      '    col = col * base + smoothstep(2.5, 0.0, rz) * 0.55 * base;',
+      '    d += min(rz, 1.0);',
+      '  }',
+      '  col = mix(col, col * vec3(0.7, 1.0, 1.08), 0.14);',
+      '  float dist = distance(gl_FragCoord.xy, uRes * 0.5);',
+      '  float radius = min(uRes.x, uRes.y) * 0.5;',
+      '  float dim = smoothstep(radius * 0.18, radius * 0.75, dist);',
+      '  vec3 finalCol = mix(col * 0.4, col * 1.15, dim);',
+      '  finalCol += vec3(0.055, 0.067, 0.086) * 0.35;',
+      '  gl_FragColor = vec4(finalCol, 1.0);',
+      '}'
+    ].join('\n');
+
+    function compile(type, src){
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)){ gl.deleteShader(s); return null; }
+      return s;
+    }
+    var vs = compile(gl.VERTEX_SHADER, vsSource);
+    var fs = compile(gl.FRAGMENT_SHADER, fsSource);
+    if (!vs || !fs){ run2DFallback(); return; }
+    var program = gl.createProgram();
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)){ run2DFallback(); return; }
+    gl.useProgram(program);
+
+    var posBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    var aPos = gl.getAttribLocation(program, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    var uRes = gl.getUniformLocation(program, 'uRes');
+    var uTime = gl.getUniformLocation(program, 'uTime');
+    var uScroll = gl.getUniformLocation(program, 'uScroll');
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    var scrollNorm = 0;
+    function updateScrollNorm(){
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      scrollNorm = max > 0 ? Math.max(0, Math.min(1, h.scrollTop / max)) : 0;
+    }
+    window.addEventListener('scroll', updateScrollNorm, { passive: true });
 
     function resize(){
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      canvas.style.width = W + 'px';
-      canvas.style.height = H + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildNodes();
+      var w = window.innerWidth, h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      updateScrollNorm();
     }
-
-    function buildNodes(){
-      nodes = [];
-      var cell = 130;
-      var cols = Math.ceil(W / cell) + 1;
-      var rows = Math.ceil(H / cell) + 1;
-      for (var r = 0; r < rows; r++){
-        for (var c = 0; c < cols; c++){
-          nodes.push({
-            x: c * cell + (Math.random() - 0.5) * 60,
-            y: r * cell + (Math.random() - 0.5) * 60,
-            phase: Math.random() * Math.PI * 2,
-            glow: 0
-          });
-        }
-      }
-      links = [];
-      for (var i = 0; i < nodes.length; i++){
-        for (var j = i + 1; j < nodes.length; j++){
-          var dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
-          var d = Math.sqrt(dx * dx + dy * dy);
-          if (d < LINK_DIST) links.push({ a: nodes[i], b: nodes[j], d: d });
-        }
-      }
-    }
-
-    var links = [];
-
-    function spawnPulse(){
-      if (!links.length) return;
-      var link = links[Math.floor(Math.random() * links.length)];
-      var reversed = Math.random() < 0.5;
-      pulses.push({
-        a: reversed ? link.b : link.a,
-        b: reversed ? link.a : link.b,
-        t: 0,
-        speed: 0.006 + Math.random() * 0.01,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)]
-      });
-    }
-
-    function step(ts){
-      ctx.clearRect(0, 0, W, H);
-
-      // wiring
-      ctx.lineWidth = 1;
-      for (var i = 0; i < links.length; i++){
-        var l = links[i];
-        var alpha = 0.06 * (1 - l.d / LINK_DIST);
-        ctx.strokeStyle = 'rgba(138,149,163,' + alpha.toFixed(3) + ')';
-        ctx.beginPath();
-        ctx.moveTo(l.a.x, l.a.y);
-        ctx.lineTo(l.b.x, l.b.y);
-        ctx.stroke();
-      }
-
-      // mouse proximity glow feeding into nearby nodes
-      for (var n = 0; n < nodes.length; n++){
-        var node = nodes[n];
-        var mdx = node.x - mouse.x, mdy = node.y - mouse.y;
-        var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
-        if (mdist < 150) node.glow = Math.max(node.glow, 1 - mdist / 150);
-        node.glow *= 0.94;
-      }
-
-      // nodes
-      for (var n2 = 0; n2 < nodes.length; n2++){
-        var nd = nodes[n2];
-        var pulse = 0.35 + 0.25 * Math.sin(ts * 0.0012 + nd.phase);
-        var base = 'rgba(42,50,60,' + pulse.toFixed(2) + ')';
-        ctx.fillStyle = nd.glow > 0.02 ? 'rgba(0,217,255,' + (0.25 + nd.glow * 0.6).toFixed(2) + ')' : base;
-        ctx.beginPath();
-        ctx.arc(nd.x, nd.y, nd.glow > 0.02 ? 2.6 : 1.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // traveling current pulses
-      for (var p = pulses.length - 1; p >= 0; p--){
-        var pu = pulses[p];
-        pu.t += pu.speed;
-        if (pu.t >= 1){
-          pu.b.glow = 1;
-          pulses.splice(p, 1);
-          continue;
-        }
-        var px = pu.a.x + (pu.b.x - pu.a.x) * pu.t;
-        var py = pu.a.y + (pu.b.y - pu.a.y) * pu.t;
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(' + pu.color + ',0.9)';
-        ctx.shadowColor = 'rgba(' + pu.color + ',0.9)';
-        ctx.shadowBlur = 8;
-        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      }
-
-      if (!reduceMotion) requestAnimationFrame(step);
-    }
-
-    window.addEventListener('mousemove', function(e){ mouse.x = e.clientX; mouse.y = e.clientY; });
-    window.addEventListener('mouseout', function(){ mouse.x = -9999; mouse.y = -9999; });
-    window.addEventListener('resize', function(){ resize(); });
-
+    window.addEventListener('resize', resize);
     resize();
-    if (!reduceMotion){
-      setInterval(spawnPulse, 260);
-      requestAnimationFrame(step);
-    } else {
-      step(0);
+
+    var startTime = (window.performance || Date).now();
+    function frame(now){
+      var t = (now - startTime) / 1000;
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, t);
+      gl.uniform1f(uScroll, scrollNorm);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!reduceMotion) requestAnimationFrame(frame);
     }
+    if (reduceMotion){ frame(startTime); } else { requestAnimationFrame(frame); }
   })();
 
   // fault finder game
@@ -1165,10 +2295,45 @@
       { q: 'Which of these is NOT a real NFPA fire/life-safety standard?', options: ['NFPA 72', 'NFPA 130', 'NFPA 2001', 'NFPA 999'], correct: 3 },
       { q: 'What does CBTC stand for in metro signalling?', options: ['Central Block Train Control', 'Communications-Based Train Control', 'Computerized Bus Ticketing Console', 'Cable Based Transit Circuit'], correct: 1 },
       { q: 'What is the primary function of a substation earthing grid?', options: ['Increase voltage output', 'Provide a safe fault-current path and limit touch/step voltage', 'Store backup energy', 'Regulate frequency'], correct: 1 },
-      { q: 'In a pure capacitive circuit, current relative to voltage:', options: ['Lags by 90°', 'Leads by 90°', 'Is in phase', 'Leads by 180°'], correct: 1 }
+      { q: 'In a pure capacitive circuit, current relative to voltage:', options: ['Lags by 90°', 'Leads by 90°', 'Is in phase', 'Leads by 180°'], correct: 1 },
+      { q: 'What does a Buchholz relay protect against?', options: ['Overvoltage on the HV winding', 'Phase reversal in the LV supply', 'Incipient faults producing gas or oil surge in an oil-filled transformer', 'Excessive harmonic distortion'], correct: 2 },
+      { q: 'In protection coordination, "discrimination" (selectivity) means:', options: ['Only the device nearest the fault trips, leaving healthy sections energised', 'All breakers trip together for any fault', 'The upstream breaker always trips first', 'Protection is disabled during maintenance'], correct: 0 },
+      { q: 'In a TN-S earthing arrangement, neutral and protective conductors are:', options: ['Combined throughout the installation', 'Bonded only at each final circuit', 'Not connected to the source earth', 'Kept separate throughout the installation'], correct: 3 },
+      { q: 'ANSI/IEEE device number 87 designates which protection function?', options: ['Instantaneous overcurrent', 'Under-frequency', 'Differential protection', 'Directional earth fault'], correct: 2 },
+      { q: 'The primary purpose of a Neutral Grounding Resistor (NGR) is to:', options: ['Limit earth-fault current to a controlled value', 'Raise the fault level for faster tripping', 'Improve the system power factor', 'Suppress harmonic currents'], correct: 0 },
+      { q: 'Stray current corrosion in a DC traction system is primarily caused by:', options: ['Harmonic currents from the rectifier', 'Capacitive coupling in the signalling cables', 'Voltage drop across the third rail', 'Return traction current leaking from the running rails into surrounding structures'], correct: 3 },
+      { q: 'A clean-agent gas suppression system is preferred in technical rooms because it:', options: ['Costs less than a sprinkler installation', 'Requires no detection system', 'Extinguishes without leaving residue or damaging energised equipment', 'Also provides room cooling'], correct: 2 },
+      { q: 'NFPA 130 is the standard for:', options: ['Fixed guideway transit and passenger rail systems', 'Fire alarm and signalling code', 'Clean agent extinguishing systems', 'Standpipe and hose systems'], correct: 0 },
+      { q: 'In IP65, what does the second digit specifically indicate?', options: ['Protection against solid objects', 'Impact resistance rating', 'Protection against water jets from any direction', 'Corrosion resistance class'], correct: 2 },
+      { q: 'A Type 1 SPD (surge protective device) is specified primarily to:', options: ['Discharge partial direct lightning current at the origin of the installation', 'Filter switching harmonics on the load side', 'Correct voltage unbalance between phases', 'Provide earth leakage protection'], correct: 0 },
+      { q: 'A fire damper in an HVAC duct is designed to:', options: ['Increase static pressure across the AHU', 'Filter smoke particles from return air', 'Balance airflow between zones', 'Close automatically to maintain the fire-resistance rating of a penetrated barrier'], correct: 3 },
+      { q: 'The main reason a VFD improves energy efficiency on a fan or pump is that:', options: ['It converts AC to DC permanently', 'Flow is varied by changing motor speed rather than throttling', 'It eliminates the need for a motor starter', 'It raises the supply voltage to the motor'], correct: 1 },
+      { q: 'In an aspirating smoke detection (ASD/VESDA) system, air is:', options: ['Passively allowed to reach point detectors', 'Filtered before entering the technical room', 'Actively drawn through a sampling pipe network to a central detector', 'Exhausted directly to atmosphere on alarm'], correct: 2 },
+      { q: '"N+1 redundancy" in a UPS or HVAC installation means:', options: ['One spare unit beyond the number required to carry the full load', 'The system runs at double its rated capacity', 'Two independent utility supplies are provided', 'Every component is duplicated end to end'], correct: 0 },
+      { q: 'An interposing relay is typically used to:', options: ['Increase the fault withstand of a busbar', 'Correct the phase sequence of a motor', 'Limit inrush current on transformer energisation', 'Provide isolation and signal-level matching between a control system and a power circuit'], correct: 3 },
+      { q: 'What is the primary function of an air circuit breaker (ACB) compared with an MCCB?', options: ['It operates only on DC systems', 'It handles higher current ratings and offers adjustable protection settings', 'It replaces the need for earthing', 'It converts AC supply to DC'], correct: 1 },
+      { q: 'In a metro station, an "escape/egress" lighting circuit must remain energised because it:', options: ['Reduces the connected load on the DB', 'Illuminates the evacuation route during a mains failure', 'Improves the power factor of the lighting circuit', 'Prevents harmonic distortion in the panel'], correct: 1 },
+      { q: 'The main purpose of a busduct/busbar trunking system over cabling is to:', options: ['Eliminate the need for protective devices', 'Carry high currents compactly with easier tap-off and lower containment', 'Increase the system voltage', 'Provide inherent earth-leakage protection'], correct: 1 }
     ];
 
+    // full bank stays available; each play draws a random subset so no two runs match
+    var QUESTIONS_PER_ROUND = 25;
+    var bank = questions;
+    function drawRound(){
+      var pool = bank.slice();
+      for (var i = pool.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      return pool.slice(0, Math.min(QUESTIONS_PER_ROUND, pool.length));
+    }
+    questions = drawRound();
+
     var idx = 0, score = 0, playing = false, answered = false, soundOn = true, audioCtx = null;
+
+    // keep the displayed total in sync with the question bank
+    var totalEl = document.getElementById('qzTotal');
+    if (totalEl) totalEl.textContent = questions.length;
 
     function tone(freq, duration, type, vol){
       if (!soundOn) return;
@@ -1195,17 +2360,18 @@
       });
     }
 
+    // always on the wall, ahead of any visitor scores
+    var HOF_SEED = ['Kaustav Nandy'];
+
     function loadHof(){
       var names = [];
       try { names = JSON.parse(localStorage.getItem('quiz_hof') || '[]'); } catch(e){ names = []; }
       if (!hofList) return;
-      if (!names.length){
-        hofList.innerHTML = '<span class="hof-empty">No perfect scores yet — be the first to answer all 25 correctly.</span>';
-        return;
-      }
-      hofList.innerHTML = names.map(function(n){
+      var all = HOF_SEED.concat(names.filter(function(n){ return HOF_SEED.indexOf(n) === -1; }));
+      hofList.innerHTML = all.map(function(n, i){
         var safe = String(n).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        return '<span class="hof-chip"><i>★</i>' + safe + '</span>';
+        var own = i < HOF_SEED.length ? ' hof-owner' : '';
+        return '<span class="hof-chip' + own + '"><i>★</i>' + safe + '</span>';
       }).join('');
     }
     loadHof();
@@ -1279,6 +2445,8 @@
     }
 
     function startQuiz(){
+      questions = drawRound();   // fresh random 25 out of the full bank every play
+      if (totalEl) totalEl.textContent = questions.length;
       playing = true;
       idx = 0;
       score = 0;
